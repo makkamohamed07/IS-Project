@@ -69,10 +69,14 @@ def create_password(win,username="Employee1",role="Employee"):
     req_frame=ctk.CTkFrame(content,fg_color=HEADER,corner_radius=10,border_color=BORDER,border_width=2,width=350,height=350)
     req_frame.place(anchor="center",relx=0.8,rely=0.35)
     req_frame.pack_propagate(False)
+    blueline=ctk.CTkFrame(req_frame,width=7,height=20,fg_color="blue",corner_radius=3)
+    blueline.place(relx=0.025,rely=0.025)
+    tabname=ctk.CTkLabel(req_frame,text="Password Requirements",font=("Segoe UI",18,"bold"),text_color=WHITE)
+    tabname.pack(anchor="w",padx=20,pady=5)
     requirements=["At least 8 characters","At least one uppercase letter","At least one lowercase letter","At least one number","At least one special character"]
     for req in requirements:
         req_lable=ctk.CTkLabel(req_frame,text="✓ "+req,text_color=WHITE,font=("Segoe UI",20))
-        req_lable.pack(anchor="w",padx=20,pady=20)
+        req_lable.pack(anchor="w",padx=20,pady=15)
 
 #Main Window:
 app=ctk.CTk()
