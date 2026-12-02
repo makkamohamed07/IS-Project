@@ -16,7 +16,7 @@ def create_newincident(win):
     blueline=ctk.CTkFrame(Title_frame,width=7,height=30,fg_color="blue",corner_radius=3)
     blueline.pack(side="left",anchor="w",padx=(0,5))
     #Welcome Message:
-    tabname=ctk.CTkLabel(Title_frame,text="Report New Incident",font=("Arial",26,"bold"),text_color=WHITE)
+    tabname=ctk.CTkLabel(Title_frame,text="Report New Incident",font=("Arial",30,"bold"),text_color=WHITE)
     tabname.pack(anchor="w",pady=(0))
     #submessage:
     sub=ctk.CTkLabel(content,text="Submit A New Cyber Security Incident Report",text_color=MUTED,font=("Segoe UI",16))
@@ -28,7 +28,7 @@ def create_newincident(win):
     #Type:
     lable=ctk.CTkLabel(incidents_frame,text="Incident Type",text_color=WHITE,font=("Segoe UI",20,"bold"))
     lable.pack(anchor="w",padx=10,pady=5)
-    incident_type=ctk.CTkComboBox(incidents_frame,values=["Phishing","Malware","Unauthorized Access","Other"],font=("Segoe UI",14,"bold"),width=400,
+    incident_type=ctk.CTkComboBox(incidents_frame,values=["Phishing","Malware","Unauthorized Access","Other"],font=("Segoe UI",14,"bold"),width=380,
     height=40,fg_color=BG,border_color=BORDER,button_color=BORDER,button_hover_color=PRIMARY_HOVER,text_color=WHITE,dropdown_fg_color=CARD,dropdown_font=("Segoe UI",14,"bold"),dropdown_text_color=WHITE,) 
     incident_type.pack(anchor="w", padx=10)
 
@@ -36,7 +36,7 @@ def create_newincident(win):
     ImpactLable=ctk.CTkLabel(incidents_frame,text="Impact Level",text_color=WHITE,font=("Segoe UI",20,"bold"))
     ImpactLable.pack(anchor="w",padx=10,pady=10)
     impact=tk.StringVar(value="Low")
-    Impact_frame=ctk.CTkFrame(incidents_frame,fg_color="transparent",border_color=BORDER,border_width=2,corner_radius=10,width=400,height=130)
+    Impact_frame=ctk.CTkFrame(incidents_frame,fg_color="transparent",border_color=BORDER,border_width=2,corner_radius=10,width=380,height=130)
     Impact_frame.pack(anchor="w",padx=10,pady=5)
     Impact_frame.pack_propagate(False)
     for level in ["Low","Medium","High"]:
@@ -45,11 +45,11 @@ def create_newincident(win):
     #Description:
     description_lable=ctk.CTkLabel(incidents_frame,text="Description",text_color=WHITE,font=("Segoe UI",20,"bold"))
     description_lable.pack(anchor="w",padx=10,pady=(10,5))
-    description=ctk.CTkTextbox(incidents_frame,width=400,height=100,fg_color="transparent",border_color=BORDER,border_width=2,text_color=WHITE,font=("Segoe UI",15))
+    description=ctk.CTkTextbox(incidents_frame,width=380,height=100,fg_color="transparent",border_color=BORDER,border_width=2,text_color=WHITE,font=("Segoe UI",17))
     description.pack(anchor="w",padx=10,pady=10)
     #Submit Button:
-    submit_button=ctk.CTkButton(incidents_frame,width=300,height=40,text="Submit Incident",text_color=WHITE,fg_color="blue",corner_radius=10,font=("Segoe UI",15,"bold"))
-    submit_button.pack(anchor="w",padx=60,pady=10)
+    submit_button=ctk.CTkButton(incidents_frame,width=300,height=40,text="Submit Incident",text_color=WHITE,fg_color=BUTTON,corner_radius=10,font=("Segoe UI",15,"bold"),border_color=TEXT,border_width=1)
+    submit_button.pack(anchor="w",padx=55,pady=10)
     cyberimage=ctk.CTkImage(light_image=Image.open(assetspath("Neon Cybersecurity Shield Workspace.png")),dark_image=Image.open(assetspath("Neon Cybersecurity Shield Workspace.png")),size=(580,450))
     image_lable=ctk.CTkLabel(content,text="",image=cyberimage)
     image_lable.place(relx=0.7,rely=0.5,anchor="center")

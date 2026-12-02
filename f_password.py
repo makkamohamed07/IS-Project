@@ -1,0 +1,80 @@
+import tkinter as tk
+import customtkinter as ctk
+from tkinter import messagebox
+from PIL import Image,ImageTk,ImageOps
+import os
+from b_mainlayout import *
+def create_password(win,username="Employee1",role="Employee"):
+    win.title("Password")
+    content=create_layout(win,active_page="Password",username=username,role=role)
+    #Title frame:
+    Title_frame=ctk.CTkFrame(content,fg_color="transparent")
+    Title_frame.pack(anchor="w",pady=5)
+    #blue line:
+    blueline=ctk.CTkFrame(Title_frame,width=7,height=30,fg_color="blue",corner_radius=3)
+    blueline.pack(side="left",anchor="w",padx=(0,5))
+    #Welcome Message:
+    tabname=ctk.CTkLabel(Title_frame,text="Change Password",font=("Arial",30,"bold"),text_color=WHITE)
+    tabname.pack(anchor="w",pady=(0))
+    #submessage:
+    sub=ctk.CTkLabel(content,text="Update Your Account Password",text_color=MUTED,font=("Segoe UI",16))
+    sub.pack(anchor="w",padx=10,pady=(5,20))
+
+    #Password settings:
+    closed=ctk.CTkImage(light_image=Image.open(assetspath("eye_closed.png")),dark_image=Image.open(assetspath("eye_closed.png")),size=(20,20))
+    opened=ctk.CTkImage(light_image=Image.open(assetspath("eye.png")),dark_image=Image.open(assetspath("eye.png")),size=(20,20))
+    #Password Show and Hide:
+    def password(entry,eyebutton):
+        if entry.cget("show")=="":
+            entry.configure(show="•")
+            eyebutton.configure(image=closed)
+        else:
+            entry.configure(show="")
+            eyebutton.configure(image=opened)
+
+    #current:
+    current_title=ctk.CTkLabel(content,text="Current Password",text_color=WHITE,font=("Segoe UI",20,"bold"))
+    current_title.pack(anchor="w",padx=10)
+    current_entry=ctk.CTkEntry(content,width=500,height=45,placeholder_text="Enter current password",text_color=TEXT,font=("Segoe UI",15),corner_radius=10,border_color=BORDER,border_width=2,fg_color=CARD,show="•")
+    current_entry.pack(anchor="w",padx=10,pady=(10,20))
+    current_eye_button=ctk.CTkButton(content,text="",width=20,height=20,image=closed,fg_color="transparent",hover=False,command=lambda:password(current_entry,current_eye_button))
+    current_eye_button.place(relx=0.48,rely=0.3)
+
+    #New:
+    new_title=ctk.CTkLabel(content,text="New Password",text_color=WHITE,font=("Segoe UI",20,"bold"))
+    new_title.pack(anchor="w",padx=10)
+    new_entry=ctk.CTkEntry(content,width=500,height=45,placeholder_text="Enter new password",text_color=TEXT,font=("Segoe UI",15),corner_radius=10,border_color=BORDER,border_width=2,fg_color=CARD,show="•")
+    new_entry.pack(anchor="w",padx=10,pady=(10,20))
+    new_eye_button=ctk.CTkButton(content,text="",width=20,height=20,image=closed,fg_color="transparent",hover=False,command=lambda:password(new_entry,new_eye_button))
+    new_eye_button.place(relx=0.48,rely=0.46)
+    
+    #confirm:
+    confirm_title=ctk.CTkLabel(content,text="Confirm New Password",text_color=WHITE,font=("Segoe UI",20,"bold"))
+    confirm_title.pack(anchor="w",padx=10)
+    confirm_entry=ctk.CTkEntry(content,width=500,height=45,placeholder_text="Confirm new pssword",text_color=TEXT,font=("Segoe UI",15),corner_radius=10,border_color=BORDER,border_width=2,fg_color=CARD,show="•")
+    confirm_entry.pack(anchor="w",padx=10,pady=(10,20))
+    confirm_eye_button=ctk.CTkButton(content,text="",width=20,height=20,image=closed,fg_color="transparent",hover=False,command=lambda:password(current_entry,current_eye_button))
+    confirm_eye_button.place(relx=0.48,rely=0.63)
+    
+    #Button frame:
+    button_frame=ctk.CTkFrame(content,fg_color="transparent")
+    button_frame.pack(fill="x",padx=10,pady=40)
+    button_frame.pack_propagate(False)
+    
+    #update password button:
+    update_password_button=ctk.CTkButton(button_frame,width=300,height=40,text="Update Password",text_color=WHITE,font=("Segoe UI",18,"bold"),fg_color=BUTTON,border_color=TEXT,border_width=1)
+    update_password_button.place(relx=0.09,rely=0.2)
+    
+    #password requirements:
+    req_frame=ctk.CTkFrame(content,fg_color=HEADER,corner_radius=10,border_color=BORDER,border_width=2,width=350,height=350)
+    req_frame.place(anchor="center",relx=0.8,rely=0.35)
+    req_frame.pack_propagate(False)
+    requirements=["At least 8 characters","At least one uppercase letter","At least one lowercase letter","At least one number","At least one special character"]
+    for req in requirements:
+        req_lable=ctk.CTkLabel(req_frame,text="✓ "+req,text_color=WHITE,font=("Segoe UI",20))
+        req_lable.pack(anchor="w",padx=20,pady=20)
+
+#Main Window:
+app=ctk.CTk()
+create_password(app)
+app.mainloop()

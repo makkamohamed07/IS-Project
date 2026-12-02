@@ -17,7 +17,7 @@ def create_dashboard(win):
     blueline=ctk.CTkFrame(Title_frame,width=7,height=30,fg_color="blue",corner_radius=3)
     blueline.pack(side="left",anchor="w",padx=(0,5))
     #Welcome Message:
-    tabname=ctk.CTkLabel(Title_frame,text="Employee Dashboard",font=("Arial",26,"bold"),text_color=WHITE)
+    tabname=ctk.CTkLabel(Title_frame,text="Employee Dashboard",font=("Arial",30,"bold"),text_color=WHITE)
     tabname.pack(anchor="w",pady=(0))
     #submessage:
     welcom=ctk.CTkLabel(content,text="Welcome, employee1",font=("Segoe UI",16),text_color=MUTED)
@@ -26,9 +26,9 @@ def create_dashboard(win):
     #Cards:
     cards_frame=ctk.CTkFrame(content,fg_color="transparent")
     cards_frame.pack(fill="x",pady=10)
-    pending=ctk.CTkImage(dark_image=Image.open("assets/pending.png"),size=(35,35))
-    inprog=ctk.CTkImage(dark_image=Image.open("assets/in_progress.png"),size=(35,35))
-    resolved=ctk.CTkImage(dark_image=Image.open("assets/resolved.png"),size=(35,35))
+    pending=ctk.CTkImage(dark_image=Image.open(assetspath("pending.png")),size=(35,35))
+    inprog=ctk.CTkImage(dark_image=Image.open(assetspath("in_progress.png")),size=(35,35))
+    resolved=ctk.CTkImage(dark_image=Image.open(assetspath("resolved.png")),size=(35,35))
     cards=[("My Reports","3",WHITE,None),("Pending","1",WHITE,pending),("In Progress","1",WHITE,inprog),("Resolved","1",WHITE,resolved)]
     for text,number,color,image in cards:
         card=ctk.CTkFrame(cards_frame,fg_color=CARD,corner_radius=10,border_width=3,border_color=BORDER)
@@ -41,7 +41,7 @@ def create_dashboard(win):
         ctk.CTkLabel(row,text=number,font=("Segoe UI",20,"bold"),text_color=color).pack(side="right")
 
     #report button:
-    report_button=ctk.CTkButton(content,fg_color=BUTTON,height=50,text="+ Report New Incident",font=("Segoe UI",15,"bold"),text_color=WHITE,corner_radius=10,border_color=BORDER,hover_color=PRIMARY)
+    report_button=ctk.CTkButton(content,fg_color=BUTTON,height=50,text="+ Report New Incident",font=("Segoe UI",15,"bold"),text_color=WHITE,corner_radius=10,border_color=TEXT,border_width=1,hover_color=PRIMARY)
     report_button.pack(fill="x",padx=5,pady=10)
 
     #Incidents Table:

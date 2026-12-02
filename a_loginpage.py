@@ -3,6 +3,7 @@ import customtkinter as ctk
 from tkinter import messagebox
 from PIL import Image,ImageTk,ImageOps
 import os
+from b_mainlayout import *
 
 #Main Themes:
 ctk.set_appearance_mode("dark")
@@ -33,7 +34,7 @@ def create_login_window(win):
     canvas.pack(fill="both",expand=True)
 
     #Background Image:
-    image_Path=os.path.join(os.path.dirname(__file__),"assets/Neon Blue Cybersecurity Laptop Background.png")
+    image_Path=assetspath("Neon Blue Cybersecurity Laptop Background.png")
     background=Image.open(image_Path)
     image =ImageOps.fit(background,(1280,720),method=Image.Resampling.LANCZOS)
     bg_image=ImageTk.PhotoImage(background)
@@ -41,7 +42,7 @@ def create_login_window(win):
     canvas.create_image(0,0,image=bg_image,anchor="nw")
 
     #System Name and Logo:
-    logo=Image.open("assets/logo.png").resize((150,150),Image.Resampling.LANCZOS)
+    logo=Image.open(assetspath("logo.png")).resize((150,150),Image.Resampling.LANCZOS)
     logo_image=ImageTk.PhotoImage(logo)
     win.logo_image = logo_image
     canvas.create_image(300,260,image=logo_image,anchor="e")
@@ -68,8 +69,8 @@ def create_login_window(win):
     password_entry.pack(pady=10)
 
     #Password Show and Hide:
-    Closed=ctk.CTkImage(light_image=Image.open("assets/eye_closed.png"),dark_image=Image.open("assets/eye_closed.png"),size=(20,20))
-    Opened=ctk.CTkImage(light_image=Image.open("assets/eye.png"),dark_image=Image.open("assets/eye.png"),size=(20,20))
+    Closed=ctk.CTkImage(light_image=Image.open(assetspath("eye_closed.png")),dark_image=Image.open(assetspath("eye_closed.png")),size=(20,20))
+    Opened=ctk.CTkImage(light_image=Image.open(assetspath("eye.png")),dark_image=Image.open(assetspath("eye.png")),size=(20,20))
 
     def password():
         if password_entry.cget("show")=="":
@@ -79,7 +80,7 @@ def create_login_window(win):
             password_entry.configure(show="")
             eye_button.configure(image=Opened)
 
-    eye_button=ctk.CTkButton(login_card,text="",image=Closed,width=20,height=20,fg_color="transparent",hover_color=CARD_COLOR,command=password)
+    eye_button=ctk.CTkButton(login_card,text="",image=Closed,width=20,height=20,fg_color="transparent",hover=False,command=password)
     eye_button.place(relx=0.8,rely=0.6)
 
     #Forget Password:
@@ -87,7 +88,7 @@ def create_login_window(win):
     forgot_button.place(relx=0.35,rely=0.8)
 
     #sign in button :
-    sign_in_button=ctk.CTkButton(login_card,height=30,width=200,text="Sign In",fg_color="#2869A5",border_color="#2869A5",text_color="white",font=("Segoe UI", 16,"bold"))
+    sign_in_button=ctk.CTkButton(login_card,height=30,width=200,text="Sign In",fg_color=BUTTON,border_color=TEXT,border_width=1,text_color="white",font=("Segoe UI", 16,"bold"))
     sign_in_button.pack(pady=10)
     
     return username_entry, password_entry, sign_in_button

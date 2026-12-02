@@ -65,7 +65,7 @@ def create_layout(win,active_page,username="Employee1",role="Employee",on_logout
     body = ctk.CTkFrame(win,fg_color=BG,corner_radius=0)
     body.pack(fill="both", expand=True)
     #side bar:
-    side_bar=ctk.CTkFrame(body,fg_color=HEADER,width=220,corner_radius=0)
+    side_bar=ctk.CTkFrame(body,fg_color=HEADER,width=250,corner_radius=0)
     side_bar.pack(fill="y",side="left")
     side_bar.pack_propagate(False)
 
