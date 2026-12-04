@@ -67,11 +67,11 @@ def create_dashboard(win):
         for i,value in enumerate(report):
             row_frame.grid_columnconfigure(i,weight=weights[i],uniform="table_columns")
             if i==2:
-                ctk.CTkLabel(row_frame,text=value,text_color=WHITE,font=("Segoe UI",15,),fg_color=PRIORITY_COLORS[value],width=40,height=21,corner_radius=10,anchor="w").grid(row=0,column=i,padx=5,pady=5)
+                ctk.CTkLabel(row_frame,text=value,text_color=WHITE,font=("Segoe UI",20,),fg_color=PRIORITY_COLORS[value],width=40,height=21,corner_radius=10,anchor="w").grid(row=0,column=i,padx=5,pady=5)
             elif i==3:
-                ctk.CTkLabel(row_frame,text=value,text_color=WHITE,font=("Segoe UI",15,),fg_color=STATUS_COLORS[value],width=40,height=21,corner_radius=10,anchor="w").grid(row=0,column=i,padx=5,pady=5)
+                ctk.CTkLabel(row_frame,text=value,text_color=WHITE,font=("Segoe UI",20,),fg_color=STATUS_COLORS[value],width=40,height=21,corner_radius=10,anchor="w").grid(row=0,column=i,padx=5,pady=5)
             else:
-                ctk.CTkLabel(row_frame,text=value,text_color=WHITE,font=("Segoe UI",15,),anchor="w").grid(row=0,column=i,padx=5)
+                ctk.CTkLabel(row_frame,text=value,text_color=WHITE,font=("Segoe UI",20,),anchor="w").grid(row=0,column=i,padx=5)
     
 # Main Window
 app = ctk.CTk()

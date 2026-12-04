@@ -56,8 +56,8 @@ def create_layout(win,active_page,username="Employee1",role="Employee",on_logout
     emplogo=ctk.CTkImage(light_image=Image.open("assets/user_icon.png"),dark_image=Image.open("assets/user_icon.png"),size=(30,30))
     emp_logo=ctk.CTkLabel(header,text="",image=emplogo)
     emp_logo.place(relx=0.72,rely=0.2)
-    emoloyee=ctk.CTkLabel(header,text="employee1-Employee",font=("Segoe UI",14,"bold"),text_color=WHITE)
-    emoloyee.place(relx=0.75,rely=0.25) 
+    position=ctk.CTkLabel(header,text=f"{username}-{role}",font=("Segoe UI",14,"bold"),text_color=WHITE)
+    position.place(relx=0.75,rely=0.25) 
     #Logout button:
     logout_button=ctk.CTkButton(header,height=40,width=100,text="Logout",font=("Segoe UI",14,"bold"),text_color=WHITE,fg_color=HEADER,hover_color=PRIMARY_HOVER,border_width=1,border_color=PRIMARY_HOVER,command=on_logout)
     logout_button.place(relx=0.9,rely=0.2)
