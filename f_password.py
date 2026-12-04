@@ -4,9 +4,16 @@ from tkinter import messagebox
 from PIL import Image,ImageTk,ImageOps
 import os
 from b_mainlayout import *
-def create_password(win,username="Employee1",role="Employee"):
+def create_password(win, username="Employee1", role="Employee", on_navigate=None, on_logout=None):
     win.title("Password")
-    content=create_layout(win,active_page="Password",username=username,role=role)
+    content=create_layout(
+    win,
+    active_page="Password",
+    username=username,
+    role=role,
+    on_navigate=on_navigate,
+    on_logout=on_logout
+)
     #Title frame:
     Title_frame=ctk.CTkFrame(content,fg_color="transparent")
     Title_frame.pack(anchor="w",pady=5)
@@ -51,9 +58,9 @@ def create_password(win,username="Employee1",role="Employee"):
     #confirm:
     confirm_title=ctk.CTkLabel(content,text="Confirm New Password",text_color=WHITE,font=("Segoe UI",20,"bold"))
     confirm_title.pack(anchor="w",padx=10)
-    confirm_entry=ctk.CTkEntry(content,width=500,height=45,placeholder_text="Confirm new pssword",text_color=TEXT,font=("Segoe UI",15),corner_radius=10,border_color=BORDER,border_width=2,fg_color=CARD,show="•")
+    confirm_entry=ctk.CTkEntry(content,width=500,height=45,placeholder_text="Confirm new password",text_color=TEXT,font=("Segoe UI",15),corner_radius=10,border_color=BORDER,border_width=2,fg_color=CARD,show="•")
     confirm_entry.pack(anchor="w",padx=10,pady=(10,20))
-    confirm_eye_button=ctk.CTkButton(content,text="",width=20,height=20,image=closed,fg_color="transparent",hover=False,command=lambda:password(current_entry,current_eye_button))
+    confirm_eye_button=ctk.CTkButton(content,text="",width=20,height=20,image=closed,fg_color="transparent",hover=False,command=lambda: password(confirm_entry, confirm_eye_button))
     confirm_eye_button.place(relx=0.48,rely=0.63)
     
     #Button frame:
@@ -79,7 +86,7 @@ def create_password(win,username="Employee1",role="Employee"):
         req_lable.pack(anchor="w",padx=20,pady=15)
 
 #Main Window:
-if __name__=="__main__":
+if __name__ == "__main__":
     app = ctk.CTk()
     create_password(app)
     app.mainloop()

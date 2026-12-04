@@ -5,9 +5,14 @@ from PIL import Image,ImageTk,ImageOps
 import os
 from b_mainlayout import *
 
-def create_newincident(win):
+def create_newincident(win, on_navigate=None, on_logout=None):
     win.title("Report New Incident")
-    content=create_layout(win,active_page="New Incident")
+    content = create_layout(
+    win,
+    active_page="New Incident",
+    on_navigate=on_navigate,
+    on_logout=on_logout
+)
 
     #Title frame:
     Title_frame=ctk.CTkFrame(content,fg_color="transparent")
@@ -47,14 +52,34 @@ def create_newincident(win):
     description_lable.pack(anchor="w",padx=10,pady=(10,5))
     description=ctk.CTkTextbox(incidents_frame,width=380,height=100,fg_color="transparent",border_color=BORDER,border_width=2,text_color=WHITE,font=("Segoe UI",17))
     description.pack(anchor="w",padx=10,pady=10)
+
+    def submit_incident():
+        selected_type = incident_type.get().strip()
+        selected_impact = impact.get()
+        incident_description = description.get("1.0", "end-1c").strip()
+
+        if not selected_type:
+            messagebox.showerror("Validation Error","Please select an incident type.")
+            return
+
+        if not selected_impact:
+            messagebox.showerror("Validation Error","Please select an impact level.")
+            return
+        if not incident_description:
+            messagebox.showerror("Validation Error","Please enter an incident description.")
+            return
+        messagebox.showinfo("Validation Successful","Incident details are valid. Submission will be available after backend integration.")
+
+
     #Submit Button:
-    submit_button=ctk.CTkButton(incidents_frame,width=300,height=40,text="Submit Incident",text_color=WHITE,fg_color=BUTTON,corner_radius=10,font=("Segoe UI",15,"bold"),border_color=TEXT,border_width=1)
-    submit_button.pack(anchor="w",padx=55,pady=10)
+    submit_button=ctk.CTkButton(incidents_frame,width=300,height=40,text="Submit Incident",text_color=WHITE,fg_color=BUTTON,corner_radius=10,font=("Segoe UI",15,"bold"),border_color=TEXT,border_width=1,command=submit_incident)
+    submit_button.pack(anchor="w",padx=55,pady=10) 
     cyberimage=ctk.CTkImage(light_image=Image.open(assetspath("Neon Cybersecurity Shield Workspace.png")),dark_image=Image.open(assetspath("Neon Cybersecurity Shield Workspace.png")),size=(580,450))
     image_lable=ctk.CTkLabel(content,text="",image=cyberimage)
     image_lable.place(relx=0.7,rely=0.5,anchor="center")
 #Main Window:
-if __name__=="__main__":
+
+if __name__ == "__main__":
     app = ctk.CTk()
     create_newincident(app)
     app.mainloop()

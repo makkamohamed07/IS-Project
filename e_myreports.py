@@ -5,9 +5,9 @@ from PIL import Image,ImageTk,ImageOps
 import os
 from b_mainlayout import *
 
-def create_my_reports(win):
+def create_my_reports(win, on_navigate=None, on_logout=None):
     win.title("Employee Reports")
-    content=create_layout(win,active_page="My Reports")
+    content=create_layout(win,active_page="My Reports",on_navigate=on_navigate,on_logout=on_logout)
     #Title:
     title_frame=ctk.CTkFrame(content,fg_color="transparent")
     title_frame.pack(anchor="w",pady=(5,0))
@@ -20,7 +20,7 @@ def create_my_reports(win):
     #Search frame:
     search_frame=ctk.CTkFrame(content,fg_color="transparent")
     search_frame.pack(fill="x",padx=10,pady=20)
-    search_entry=ctk.CTkEntry(search_frame,width=550,height=40,placeholder_text="Search by ID or description...",fg_color=CARD,text_color=WHITE,border_color=TEXT,border_width=1,font=("Segoe UI",15))
+    search_entry=ctk.CTkEntry(search_frame,width=550,height=40,placeholder_text="Search by ID or incident type...",fg_color=CARD,text_color=WHITE,border_color=TEXT,border_width=1,font=("Segoe UI",15))
     search_entry.pack(anchor="w")
     status=ctk.CTkComboBox(search_frame,values=["All","Pending","In Progress","Resolved"],width=200,height=40,font=("Segoe UI",13),fg_color=CARD,border_color=TEXT,border_width=1,button_color=TEXT,button_hover_color=PRIMARY_HOVER,dropdown_fg_color=CARD,dropdown_text_color=WHITE)
     status.set("All")
@@ -40,21 +40,49 @@ def create_my_reports(win):
     ("#101","Phishing","High","Pending","2026-11-20"),
     ("#103","Phishing","Low","Resolved","2026-11-05"),
     ("#104","Unauthorized Access","Medium","Resolved","2026-10-28")]
-    for report in reports:
-        row_frame=ctk.CTkFrame(table_frame,fg_color=CARD,corner_radius=10)
-        row_frame.pack(fill="both",expand=True,padx=5,pady=5) 
-        for column_index,value in enumerate(report):
-            row_frame.grid_columnconfigure(column_index,weight=column_weights[column_index],uniform="table_columns")
-            if column_index==2:
-                ctk.CTkLabel(row_frame,text=value,text_color=WHITE,font=("Segoe UI",20),fg_color=PRIORITY_COLORS[value],width=40,height=21,corner_radius=10,anchor="w").grid(row=0,column=column_index,padx=5,pady=5)
-            elif column_index==3:
-                ctk.CTkLabel(row_frame,text=value,text_color=WHITE,font=("Segoe UI",20),fg_color=STATUS_COLORS[value],width=40,height=21,corner_radius=10,anchor="w").grid(row=0,column=column_index,padx=5,pady=5)
-            else:
-                ctk.CTkLabel(row_frame,text=value,text_color=WHITE,font=("Segoe UI",20),anchor="w").grid(row=0,column=column_index,padx=5)
+
+    weights = [1, 3, 1, 1, 2]
+    def display_reports():
+        for widget in table_frame.winfo_children()[1:]:
+            widget.destroy()
+
+        search_text = search_entry.get().strip().lower()
+        selected_status = status.get()
+        matching_reports = 0
+
+        for report in reports:
+            report_id = report[0].lower()
+            incident_type = report[1].lower()
+            report_status = report[3]
+           
+
+            matches_search = (search_text in report_id or search_text in incident_type)
+            matches_status = (selected_status == "All"or selected_status == report_status)
+
+            if not (matches_search and matches_status):
+                continue
+            matching_reports += 1
+
+            row_frame=ctk.CTkFrame(table_frame,fg_color=CARD,corner_radius=10)
+            row_frame.pack(fill="both",expand=True,padx=5,pady=5) 
+            for i,value in enumerate(report):
+                row_frame.grid_columnconfigure(i,weight=weights[i],uniform="table_columns")
+                if i==2:
+                    ctk.CTkLabel(row_frame,text=value,text_color=WHITE,font=("Segoe UI",20,),fg_color=PRIORITY_COLORS[value],width=40,height=21,corner_radius=10,anchor="w").grid(row=0,column=i,padx=5,pady=5)
+                elif i==3:
+                    ctk.CTkLabel(row_frame,text=value,text_color=WHITE,font=("Segoe UI",20,),fg_color=STATUS_COLORS[value],width=40,height=21,corner_radius=10,anchor="w").grid(row=0,column=i,padx=5,pady=5)
+                else:
+                    ctk.CTkLabel(row_frame,text=value,text_color=WHITE,font=("Segoe UI",20,),anchor="w").grid(row=0,column=i,padx=5)
+        if matching_reports == 0:
+            ctk.CTkLabel(table_frame,text="No reports found.",text_color=MUTED,font=("Segoe UI", 16)).pack(pady=30)                
+    
+    search_entry.bind("<KeyRelease>",lambda event: display_reports())
+    status.configure(command=lambda selected: display_reports())
+    display_reports()
     
 
 #Main Window:
-if __name__=="__main__":
+if __name__ == "__main__":
     app = ctk.CTk()
     create_my_reports(app)
     app.mainloop()
