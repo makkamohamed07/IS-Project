@@ -5,10 +5,15 @@ import os
 from b_mainlayout import *
 
 
-def create_dashboard(win):
-
+def create_dashboard(win, on_navigate=None, on_logout=None):
+    
     win.title("Employee Dashboard")
-    content=create_layout(win,active_page="Dashboard")
+    content = create_layout(
+    win,
+    active_page="Dashboard",
+    on_navigate=on_navigate,
+    on_logout=on_logout
+)
 
     #Title frame:
     Title_frame=ctk.CTkFrame(content,fg_color="transparent")
@@ -29,7 +34,7 @@ def create_dashboard(win):
     pending=ctk.CTkImage(dark_image=Image.open(assetspath("pending.png")),size=(35,35))
     inprog=ctk.CTkImage(dark_image=Image.open(assetspath("in_progress.png")),size=(35,35))
     resolved=ctk.CTkImage(dark_image=Image.open(assetspath("resolved.png")),size=(35,35))
-    cards=[("My Reports","3",WHITE,None),("Pending","1",WHITE,pending),("In Progress","1",WHITE,inprog),("Resolved","1",WHITE,resolved)]
+    cards=[("My Reports","3",WHITE,None),("Pending","1",WHITE,pending),("In Progress","0",WHITE,inprog),("Resolved","2",WHITE,resolved)]
     for text,number,color,image in cards:
         card=ctk.CTkFrame(cards_frame,fg_color=CARD,corner_radius=10,border_width=3,border_color=BORDER)
         card.pack(side="left",fill="both",expand=True,padx=10)
@@ -41,7 +46,21 @@ def create_dashboard(win):
         ctk.CTkLabel(row,text=number,font=("Segoe UI",20,"bold"),text_color=color).pack(side="right")
 
     #report button:
-    report_button=ctk.CTkButton(content,fg_color=BUTTON,height=50,text="+ Report New Incident",font=("Segoe UI",15,"bold"),text_color=WHITE,corner_radius=10,border_color=TEXT,border_width=1,hover_color=PRIMARY)
+    
+    report_button = ctk.CTkButton(
+        content,
+        fg_color=BUTTON,
+        height=50,
+        text="+ Report New Incident",
+        font=("Segoe UI", 15, "bold"),
+        text_color=WHITE,
+        corner_radius=10,
+        border_color=TEXT,
+        border_width=1,
+        hover_color=PRIMARY,
+        command=lambda: on_navigate("New Incident") if on_navigate else None
+    )
+
     report_button.pack(fill="x",padx=5,pady=10)
 
     #Incidents Table:
@@ -74,9 +93,8 @@ def create_dashboard(win):
                 ctk.CTkLabel(row_frame,text=value,text_color=WHITE,font=("Segoe UI",20,),anchor="w").grid(row=0,column=i,padx=5)
     
 # Main Window
-app = ctk.CTk()
 
-
-create_dashboard(app)
-
-app.mainloop()
+if __name__ == "__main__":
+    app = ctk.CTk()
+    create_dashboard(app)
+    app.mainloop()
