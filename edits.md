@@ -1,0 +1,197 @@
+# CyberGuard — Frontend Edits & Review Notes
+
+**Project:** Cybersecurity Incident Reporting & Decision Support System  
+**Review requested from:** Makka (Frontend)  
+**Scope:** Employee-side frontend changes made during integration and testing.  
+**Important:** This is a change log reconstructed from the team's working session, **not an automatically generated `git diff`**. Compare it with the actual code before approving or merging. The Admin Dashboard is not yet completed and is **out of scope**.
+
+## 1. `a_loginpage.py` — Login page, navigation and logout
+
+### A. Centralized employee navigation
+**Changed:** Added imports for `create_dashboard`, `create_newincident`, `create_my_reports`, and `create_password`, and added `navigate(win, page)` to destroy the previous page widgets and render the selected page. The `on_navigate` callback is passed into each page.
+
+**Why:** Sidebar links previously did not switch between employee pages as one integrated application. This enables Dashboard ↔ New Incident ↔ My Reports ↔ Password without creating separate root windows.
+
+**Review:** Confirm all page names match the sidebar labels exactly and check behavior on unexpected page names.
+
+### B. Temporary login-to-dashboard navigation
+**Changed:** On a successful demo login, the existing window widgets are removed and `create_dashboard(...)` is called with navigation and logout callbacks.
+
+**Why:** Allows end-to-end frontend testing before the database and authentication backend are ready.
+
+**Security caveat:** `username == "mohamed"` and `password == "123456"` are **hardcoded demo credentials**, not production authentication. Replace them during backend integration. Do not mistake frontend checks for secure authentication.
+
+### C. Logout callback
+**Changed:** Added:
+```python
+def logout(win):
+    for widget in win.winfo_children():
+        widget.destroy()
+    create_login_window(win)
+```
+The callback is supplied as `on_logout=lambda: logout(win)` to employee pages.
+
+**Why:** Clicking Logout should remove the employee interface and display a fresh login screen with empty input fields.
+
+**Review:** This is **frontend logout only**. Session/token invalidation and access control belong to the backend. Tested from Dashboard and subsequently from all four employee pages according to the working session.
+
+### D. Background image resizing fix
+**Original approach:** Resize the image once to a fixed `(1280, 720)` and draw it with `canvas.create_image(...)`. Earlier, the resized image was accidentally not used (`ImageTk.PhotoImage(background)` instead of `ImageTk.PhotoImage(image)`).
+
+**Final approach:** Bind the Canvas `<Configure>` event to a `resize_background(event)` function, use `ImageOps.fit(background, (event.width, event.height), method=Image.Resampling.LANCZOS)`, retain the `PhotoImage` on `win.bg_image`, and update a single Canvas image using `canvas.itemconfig(background_id, image=bg_image)`.
+
+**Why:** The fixed-size background left uncovered areas on some Windows DPI/scaling setups. The new approach matches the actual Canvas dimensions and avoids stacking duplicate Canvas images.
+
+**Review:** Verify the indentation keeps the image loading, nested resize function, Canvas binding, logo, and login card inside `create_login_window()`. The final screenshot-based troubleshooting confirmed the indentation was corrected and the user reported the display issue resolved. Scaling values were experimented with (including `0.8` and `1.0`); **check the actual current settings in code**, as their final values have not been independently verified.
+
+## 2. `b_mainlayout.py` — Shared layout / sidebar
+
+**Integration:** The existing `create_layout(..., on_navigate=None, on_logout=None)` callback interface was used. Sidebar navigation is driven by `on_navigate(page)` and Logout by `on_logout`.
+
+**Why:** Keep page switching and Logout consistent across the employee screens.
+
+**Review:** We have **no confirmed source edit to `b_mainlayout.py` itself** in this session. Do not claim that the shared layout was modified unless `git diff` shows it. Verify that the existing Logout button actually uses `command=on_logout`.
+
+## 3. `c_dashboard.py` — Employee Dashboard
+
+### A. Navigation and logout integration
+**Changed:** `create_dashboard(win, on_navigate=None, on_logout=None)` accepts both callbacks and forwards them to `create_layout(...)`.
+
+**Why:** Enables sidebar navigation and Logout directly from Dashboard.
+
+### B. “+ Report New Incident” button
+**Changed:** Added the button command:
+```python
+command=lambda: on_navigate("New Incident") if on_navigate else None
+```
+
+**Why:** Previously the button was visual only. It now opens the New Incident page. Tested successfully.
+
+### C. Demo counters corrected
+**Changed:** The static demo cards were corrected from `My Reports=3, Pending=1, In Progress=1, Resolved=1` to `My Reports=3, Pending=1, In Progress=0, Resolved=2`.
+
+**Why:** Match the three sample report rows currently shown (`1 Pending`, `2 Resolved`, `0 In Progress`).
+
+**Review:** Counters and recent reports are still **hardcoded demo data**. Replace with backend/database data later. The welcome text `Welcome, employee1` was **intentionally left unchanged** pending authenticated-user integration.
+
+### D. Standalone test guard
+**Changed:** The local test window is wrapped in:
+```python
+if __name__ == "__main__":
+    app = ctk.CTk()
+    create_dashboard(app)
+    app.mainloop()
+```
+
+**Why:** Importing the page should not launch another application window.
+
+## 4. `d_newincident.py` — New Incident form
+
+### A. Navigation and logout
+**Changed:** `create_newincident(win, on_navigate=None, on_logout=None)` forwards the callbacks to `create_layout(...)`.
+
+**Why:** Integrate this page with the shared employee navigation and Logout.
+
+### B. Submit button frontend validation
+**Changed:** Added a `submit_incident()` callback, connected via `command=submit_incident`. It reads `incident_type.get()`, `impact.get()`, and `description.get("1.0", "end-1c").strip()`, shows a validation error for missing values, and displays a message that submission will be available after backend integration when values are valid.
+
+**Why:** The Submit button previously had no action; frontend checks now prevent empty descriptions and provide clear demo feedback.
+
+**Review:** This does **not** save a report. It must not claim successful persistence. The existing default Incident Type / Impact Level selections were **intentionally retained at the user's request**. Do not change them to blank defaults. No automatic attack detection is intended.
+
+### C. Standalone test guard
+**Changed:** Wrapped standalone window creation in `if __name__ == "__main__":`.
+
+**Why:** Avoid opening a second Tk root on import.
+
+## 5. `e_myreports.py` — My Reports
+
+### A. Navigation and logout
+**Changed:** `create_my_reports(win, on_navigate=None, on_logout=None)` forwards both callbacks to `create_layout(...)`.
+
+**Why:** Supports employee page switching and Logout.
+
+### B. Search by ID / incident type
+**Changed:** Replaced one-time row rendering with a `display_reports()` function. It clears existing table rows while retaining the header, reads `search_entry.get().strip().lower()`, and displays reports whose ID or Incident Type contains the search text. A `<KeyRelease>` binding refreshes the table.
+
+**Why:** The original search input was decorative and did not filter results.
+
+### C. Status filter
+**Changed:** `display_reports()` also compares the selected ComboBox status (`All`, `Pending`, `In Progress`, `Resolved`) with each report's status. The ComboBox `command` triggers a refresh.
+
+**Why:** Make the existing status filter functional; both search and status criteria must match.
+
+### D. Empty results state
+**Changed:** Added a `matching_reports` counter and a `No reports found.` label when the filtered result set is empty.
+
+**Why:** Avoid an unexplained blank table. **Verify in current code** whether this last enhancement was implemented; it was instructed but not explicitly tested in the conversation.
+
+### E. Search wording and status color fallback
+**Changed/instructed:** Search placeholder should read `Search by ID or incident type...` because demo rows have no Description field. A status color lookup fallback was suggested to avoid `KeyError` for future statuses.
+
+**Review:** Confirm both in the current file. Do not assume a `PRIMARY` color constant exists; use an existing verified theme constant or extend `STATUS_COLORS` to include `In Progress`.
+
+### F. Standalone test guard
+**Changed:** Wrapped standalone window creation in `if __name__ == "__main__":`.
+
+**Why:** Avoid an extra window when importing.
+
+**Status:** Search and Status Filter were tested successfully with demo rows. The table is **not connected to the database**.
+
+## 6. `f_password.py` — Password page
+
+### A. Navigation and logout
+**Changed:** `create_password(win, username="Employee1", role="Employee", on_navigate=None, on_logout=None)` forwards navigation and logout callbacks to `create_layout(...)`.
+
+**Why:** Allow switching pages and logging out from Password. User reported all employee pages working.
+
+### B. Confirm Password eye button fix
+**Original bug:** Confirm eye button called `password(current_entry, current_eye_button)`.
+
+**Changed to:**
+```python
+command=lambda: password(confirm_entry, confirm_eye_button)
+```
+
+**Why:** The third eye button must toggle the Confirm Password field, not Current Password.
+
+### C. Standalone test guard
+**Changed:** Wrapped standalone window creation in `if __name__ == "__main__":`.
+
+**Why:** Prevent a second root window on import.
+
+**Review:** The `Update Password` button and the password requirements panel are currently UI-only; no password is changed or stored. Actual password verification, approval workflow, password policy enforcement, and storage belong to the backend. Do not present these as completed.
+
+## 7. Work intentionally deferred
+
+- **Admin Dashboard:** Not finished by frontend team; do not review it as completed.
+- **Database integration:** Waiting for the database teammate to finalize the schema.
+- **Backend authentication and authorization:** Replace demo credentials and enforce roles/lockout securely.
+- **Actual incident submission, live report counts, status updates, password changes, and recovery:** Not implemented end-to-end.
+- **Username on welcome screen:** Currently hardcoded; update during authenticated-user integration.
+- **Forgot Password:** UI button exists but no complete workflow has been connected.
+
+## 8. Suggested review and tests for Makka
+
+1. Start the app from `a_loginpage.py`; ensure importing page modules does not create extra windows.
+2. Log in with **temporary test credentials**; navigate across all four employee pages.
+3. Logout from each page; verify the login screen reappears with empty fields.
+4. Click Dashboard's `+ Report New Incident` and verify the correct destination.
+5. In My Reports, test search for `101`, `Phishing`, and an unmatched term; combine with `Pending`/`Resolved` status filters.
+6. Submit New Incident with an empty Description, then a nonempty Description; verify feedback **does not claim data was saved**.
+7. Test all three password visibility buttons independently.
+8. Verify the Login background covers the Canvas on the target Windows display scaling, and check logo/card alignment.
+9. Inspect actual `git diff` for accidental formatting changes, imports, duplicated widgets, and any unrelated edits.
+10. Do not merge `__pycache__/`, temporary runner files, credentials, or unfinished backend modules as part of a frontend-only review.
+
+## 9. Git review guidance
+
+Prefer committing the frontend changes and this `edits.md` to a **separate review branch**, then opening a Pull Request for Makka rather than pushing directly to `main`.
+
+Suggested local commands (run in the repository root; check branch and status first):
+```bash
+git status
+git diff -- a_loginpage.py b_mainlayout.py c_dashboard.py d_newincident.py e_myreports.py f_password.py
+```
+
+**Accuracy note:** The descriptions above record intended/observed changes from the working session. The actual Git diff is the authoritative source for exactly which lines changed relative to Makka's original code.

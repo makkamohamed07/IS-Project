@@ -4,8 +4,14 @@ from tkinter import messagebox
 from PIL import Image,ImageTk,ImageOps
 import os
 from b_mainlayout import *
+from c_dashboard import create_dashboard
+from d_newincident import create_newincident
+from e_myreports import create_my_reports
+from f_password import create_password
 
 #Main Themes:
+ctk.set_widget_scaling(1.0)
+ctk.set_window_scaling(1.0)
 ctk.set_appearance_mode("dark")
 ctk.set_default_color_theme("blue")
 BG_COLOR = "#06142B"
@@ -16,6 +22,44 @@ LIGHT_BLUE = "#35BFFF"
 TEXT_COLOR = "#FFFFFF"
 SECONDARY_TEXT = "#A9BEDD"
 ENTRY_COLOR = "#0C2342"
+
+
+def logout(win):
+    for widget in win.winfo_children():
+        widget.destroy()
+
+    create_login_window(win)
+
+def navigate(win, page):
+    for widget in win.winfo_children():
+        widget.destroy()
+
+    if page == "Dashboard":
+        create_dashboard(
+            win,
+            on_navigate=lambda selected: navigate(win, selected),
+            on_logout=lambda: logout(win)
+        )
+
+    elif page == "New Incident":
+        create_newincident(
+            win,
+            on_navigate=lambda selected: navigate(win, selected),
+            on_logout=lambda: logout(win)
+        )
+    elif page == "My Reports":
+      create_my_reports(
+        win,
+        on_navigate=lambda selected: navigate(win, selected),
+        on_logout=lambda: logout(win)
+    )
+    elif page == "Password":
+        create_password(
+            win,
+            on_navigate=lambda selected: navigate(win, selected),
+            on_logout=lambda: logout(win)
+        )
+
 
 #Window:
 
@@ -28,18 +72,32 @@ def create_login_window(win):
     #Main Window Configuration
     win.title("Cybersecurity Incident Reporting System")
     centerwindow(win,1280,720)
-    win.resizable(False,False)
+    win.resizable(True,True)
     win.configure(bg="#06142B")
     canvas=tk.Canvas(win,width=1280,height=720,highlightthickness=0,bg=BG_COLOR)
     canvas.pack(fill="both",expand=True)
 
-    #Background Image:
-    image_Path=assetspath("Neon Blue Cybersecurity Laptop Background.png")
-    background=Image.open(image_Path)
-    image =ImageOps.fit(background,(1280,720),method=Image.Resampling.LANCZOS)
-    bg_image=ImageTk.PhotoImage(background)
-    win.bg_image = bg_image
-    canvas.create_image(0,0,image=bg_image,anchor="nw")
+    # Background Image:
+    image_Path = assetspath("Neon Blue Cybersecurity Laptop Background.png")
+    background = Image.open(image_Path)
+
+    def resize_background(event):
+        if event.width <= 1 or event.height <= 1:
+            return
+
+        resized_image = ImageOps.fit(
+            background,
+            (event.width, event.height),
+            method=Image.Resampling.LANCZOS
+        )
+
+        bg_image = ImageTk.PhotoImage(resized_image)
+        win.bg_image = bg_image
+        canvas.itemconfig(background_id, image=bg_image)
+
+    background_id = canvas.create_image(0, 0, anchor="nw")
+    canvas.bind("<Configure>", resize_background)
+
 
     #System Name and Logo:
     logo=Image.open(assetspath("logo.png")).resize((150,150),Image.Resampling.LANCZOS)
@@ -87,9 +145,54 @@ def create_login_window(win):
     forgot_button=ctk.CTkButton(login_card,text="Forgot Password?",font=("Segoe UI",14),text_color="#90E0F8",fg_color="transparent",hover_color=CARD_COLOR)
     forgot_button.place(relx=0.35,rely=0.8)
 
+  
+
+    def login():
+        username = username_entry.get().strip()
+        password = password_entry.get()
+
+        if not username or not password:
+            messagebox.showerror(
+                "Login Error",
+                "Please enter your username and password."
+            )
+
+        
+        elif username == "mohamed" and password == "123456":
+            for widget in win.winfo_children():
+                widget.destroy()
+
+            create_dashboard(
+    win,
+    on_navigate=lambda selected: navigate(win, selected),
+    on_logout=lambda: logout(win)
+)
+
+
+        else:
+            messagebox.showerror(
+                "Login Error",
+                "Invalid username or password."
+            )
+
+
     #sign in button :
-    sign_in_button=ctk.CTkButton(login_card,height=30,width=200,text="Sign In",fg_color=BUTTON,border_color=TEXT,border_width=1,text_color="white",font=("Segoe UI", 16,"bold"))
+   
+    sign_in_button = ctk.CTkButton(
+        login_card,
+        height=30,
+        width=200,
+        text="Sign In",
+        fg_color=BUTTON,
+        border_color=TEXT,
+        border_width=1,
+        text_color="white",
+        font=("Segoe UI", 16, "bold"),
+        command=login
+    )
     sign_in_button.pack(pady=10)
+
+
     
     return username_entry, password_entry, sign_in_button
 Main_window=ctk.CTk()
