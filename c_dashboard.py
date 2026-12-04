@@ -5,10 +5,10 @@ import os
 from b_mainlayout import *
 
 
-def create_dashboard(win):
+def create_dashboard(win,username="Employee1",role="Employee"):
 
     win.title("Employee Dashboard")
-    content=create_layout(win,active_page="Dashboard")
+    content=create_layout(win,active_page="Dashboard",username=username,role=role)
 
     #Title frame:
     Title_frame=ctk.CTkFrame(content,fg_color="transparent")
@@ -20,7 +20,7 @@ def create_dashboard(win):
     tabname=ctk.CTkLabel(Title_frame,text="Employee Dashboard",font=("Arial",30,"bold"),text_color=WHITE)
     tabname.pack(anchor="w",pady=(0))
     #submessage:
-    welcom=ctk.CTkLabel(content,text="Welcome, employee1",font=("Segoe UI",16),text_color=MUTED)
+    welcom=ctk.CTkLabel(content,text=f"Welcom {username}",font=("Segoe UI",16),text_color=MUTED)
     welcom.pack(anchor="w",padx=10,pady=(5,20))
 
     #Cards:
@@ -31,7 +31,7 @@ def create_dashboard(win):
     resolved=ctk.CTkImage(dark_image=Image.open(assetspath("resolved.png")),size=(35,35))
     cards=[("My Reports","3",WHITE,None),("Pending","1",WHITE,pending),("In Progress","1",WHITE,inprog),("Resolved","1",WHITE,resolved)]
     for text,number,color,image in cards:
-        card=ctk.CTkFrame(cards_frame,fg_color=CARD,corner_radius=10,border_width=3,border_color=BORDER)
+        card=ctk.CTkFrame(cards_frame,fg_color=CARD,corner_radius=10,border_width=2,border_color=BORDER)
         card.pack(side="left",fill="both",expand=True,padx=10)
         ctk.CTkLabel(card,text=text,font=("Segoe UI",20),text_color=TEXT).pack(anchor="w",padx=10,pady=(5,5))
         row=ctk.CTkFrame(card,fg_color="transparent")
@@ -74,9 +74,7 @@ def create_dashboard(win):
                 ctk.CTkLabel(row_frame,text=value,text_color=WHITE,font=("Segoe UI",20,),anchor="w").grid(row=0,column=i,padx=5)
     
 # Main Window
-app = ctk.CTk()
-
-
-create_dashboard(app)
-
-app.mainloop()
+if __name__=="__main__":
+    app = ctk.CTk()
+    create_dashboard(app)
+    app.mainloop()

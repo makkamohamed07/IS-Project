@@ -28,18 +28,23 @@ def create_login_window(win):
     #Main Window Configuration
     win.title("Cybersecurity Incident Reporting System")
     centerwindow(win,1280,720)
-    win.resizable(False,False)
+    win.resizable(True,True)
     win.configure(bg="#06142B")
-    canvas=tk.Canvas(win,width=1280,height=720,highlightthickness=0,bg=BG_COLOR)
-    canvas.pack(fill="both",expand=True)
 
-    #Background Image:
-    image_Path=assetspath("Neon Blue Cybersecurity Laptop Background.png")
-    background=Image.open(image_Path)
-    image =ImageOps.fit(background,(1280,720),method=Image.Resampling.LANCZOS)
-    bg_image=ImageTk.PhotoImage(background)
-    win.bg_image = bg_image
-    canvas.create_image(0,0,image=bg_image,anchor="nw")
+    canvas = tk.Canvas(win,width=1280,height=720,highlightthickness=0,bg=BG_COLOR)
+    canvas.pack(fill="both", expand=True)
+    # Background Image
+    image_Path = assetspath("Neon Blue Cybersecurity Laptop Background.png")
+    background = Image.open(image_Path)
+    bg_id = canvas.create_image(0, 0, anchor="nw")
+
+    def resize_background(event):
+        resized_image = ImageOps.fit(background,(event.width, event.height),method=Image.Resampling.LANCZOS)
+        bg_image = ImageTk.PhotoImage(resized_image)
+        canvas.itemconfig(bg_id, image=bg_image)
+        canvas.bg_image = bg_image
+    canvas.bind("<Configure>", resize_background)
+
 
     #System Name and Logo:
     logo=Image.open(assetspath("logo.png")).resize((150,150),Image.Resampling.LANCZOS)
@@ -84,7 +89,7 @@ def create_login_window(win):
     eye_button.place(relx=0.8,rely=0.6)
 
     #Forget Password:
-    forgot_button=ctk.CTkButton(login_card,text="Forgot Password?",font=("Segoe UI",14),text_color="#90E0F8",fg_color="transparent",hover_color=CARD_COLOR)
+    forgot_button=ctk.CTkButton(login_card,text="Forgot Password?",font=("Segoe UI",14),text_color="#90E0F8",fg_color="transparent")
     forgot_button.place(relx=0.35,rely=0.8)
 
     #sign in button :
@@ -92,6 +97,7 @@ def create_login_window(win):
     sign_in_button.pack(pady=10)
     
     return username_entry, password_entry, sign_in_button
+
 Main_window=ctk.CTk()
 create_login_window(Main_window)
 Main_window.mainloop()

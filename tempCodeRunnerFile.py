@@ -1,1 +1,1 @@
-15
+CARD_COLOR

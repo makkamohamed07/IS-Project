@@ -79,6 +79,7 @@ def create_password(win,username="Employee1",role="Employee"):
         req_lable.pack(anchor="w",padx=20,pady=15)
 
 #Main Window:
-app=ctk.CTk()
-create_password(app)
-app.mainloop()
+if __name__=="__main__":
+    app = ctk.CTk()
+    create_password(app)
+    app.mainloop()

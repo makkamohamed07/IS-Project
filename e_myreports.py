@@ -46,14 +46,15 @@ def create_my_reports(win):
         for column_index,value in enumerate(report):
             row_frame.grid_columnconfigure(column_index,weight=column_weights[column_index],uniform="table_columns")
             if column_index==2:
-                ctk.CTkLabel(row_frame,text=value,text_color=WHITE,font=("Segoe UI",15,),fg_color=PRIORITY_COLORS[value],width=40,height=21,corner_radius=10,anchor="w").grid(row=0,column=column_index,padx=5,pady=5)
+                ctk.CTkLabel(row_frame,text=value,text_color=WHITE,font=("Segoe UI",20),fg_color=PRIORITY_COLORS[value],width=40,height=21,corner_radius=10,anchor="w").grid(row=0,column=column_index,padx=5,pady=5)
             elif column_index==3:
-                ctk.CTkLabel(row_frame,text=value,text_color=WHITE,font=("Segoe UI",15,),fg_color=STATUS_COLORS[value],width=40,height=21,corner_radius=10,anchor="w").grid(row=0,column=column_index,padx=5,pady=5)
+                ctk.CTkLabel(row_frame,text=value,text_color=WHITE,font=("Segoe UI",20),fg_color=STATUS_COLORS[value],width=40,height=21,corner_radius=10,anchor="w").grid(row=0,column=column_index,padx=5,pady=5)
             else:
-                ctk.CTkLabel(row_frame,text=value,text_color=WHITE,font=("Segoe UI",15,),anchor="w").grid(row=0,column=column_index,padx=5)
+                ctk.CTkLabel(row_frame,text=value,text_color=WHITE,font=("Segoe UI",20),anchor="w").grid(row=0,column=column_index,padx=5)
     
 
 #Main Window:
-app=ctk.CTk()
-create_my_reports(app)
-app.mainloop()
+if __name__=="__main__":
+    app = ctk.CTk()
+    create_my_reports(app)
+    app.mainloop()

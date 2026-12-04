@@ -54,6 +54,7 @@ def create_newincident(win):
     image_lable=ctk.CTkLabel(content,text="",image=cyberimage)
     image_lable.place(relx=0.7,rely=0.5,anchor="center")
 #Main Window:
-app=ctk.CTk()
-create_newincident(app)
-app.mainloop()
+if __name__=="__main__":
+    app = ctk.CTk()
+    create_newincident(app)
+    app.mainloop()
