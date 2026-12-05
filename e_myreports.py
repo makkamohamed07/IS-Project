@@ -5,9 +5,9 @@ from PIL import Image,ImageTk,ImageOps
 import os
 from b_mainlayout import *
 
-def create_my_reports(win, on_navigate=None, on_logout=None):
+def create_my_reports(win,username="user",role="role",on_navigate=None, on_logout=None):
     win.title("Employee Reports")
-    content=create_layout(win,active_page="My Reports",on_navigate=on_navigate,on_logout=on_logout)
+    content=create_layout(win,username=username,role=role,active_page="My Reports",on_navigate=on_navigate,on_logout=on_logout)
     #Title:
     title_frame=ctk.CTkFrame(content,fg_color="transparent")
     title_frame.pack(anchor="w",pady=(5,0))
@@ -41,7 +41,8 @@ def create_my_reports(win, on_navigate=None, on_logout=None):
     ("#103","Phishing","Low","Resolved","2026-11-05"),
     ("#104","Unauthorized Access","Medium","Resolved","2026-10-28")]
 
-    weights = [1, 3, 1, 1, 2]
+
+  
     def display_reports():
         for widget in table_frame.winfo_children()[1:]:
             widget.destroy()
@@ -49,7 +50,8 @@ def create_my_reports(win, on_navigate=None, on_logout=None):
         search_text = search_entry.get().strip().lower()
         selected_status = status.get()
         matching_reports = 0
-
+        row_container=ctk.CTkScrollableFrame(table_frame,fg_color="transparent")
+        row_container.pack(fill="both",expand=True,padx=10,pady=2)
         for report in reports:
             report_id = report[0].lower()
             incident_type = report[1].lower()
@@ -62,11 +64,11 @@ def create_my_reports(win, on_navigate=None, on_logout=None):
             if not (matches_search and matches_status):
                 continue
             matching_reports += 1
-
-            row_frame=ctk.CTkFrame(table_frame,fg_color=CARD,corner_radius=10)
-            row_frame.pack(fill="both",expand=True,padx=5,pady=5) 
+        
+            row_frame=ctk.CTkFrame(row_container,fg_color=CARD,corner_radius=10)
+            row_frame.pack(fill="x",expand=True,padx=5,pady=5) 
             for i,value in enumerate(report):
-                row_frame.grid_columnconfigure(i,weight=weights[i],uniform="table_columns")
+                row_frame.grid_columnconfigure(i,weight=column_weights[i],uniform="table_columns")
                 if i==2:
                     ctk.CTkLabel(row_frame,text=value,text_color=WHITE,font=("Segoe UI",20,),fg_color=PRIORITY_COLORS[value],width=40,height=21,corner_radius=10,anchor="w").grid(row=0,column=i,padx=5,pady=5)
                 elif i==3:

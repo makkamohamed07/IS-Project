@@ -21,9 +21,9 @@ SUCCESS = "#54C99A"
 WARNING = "#E8B75A"
 BUTTON = "#0A55C0"
 # Priority Colors:
-PRIORITY_COLORS = {"High": "#C83D4B","Medium": "#C58A27","Low": "#147D70"}
-# Status Colors:
-STATUS_COLORS = {"Pending": "#C58A27","Resolved": "#269B55"}
+PRIORITY_COLORS = {"High": "#C83D4B","Medium": "#F5B942","Low": "#147D70"}
+# Status Colors: 
+STATUS_COLORS = {"Pending": "#C58A27","Resolved": "#269B55","In Progress":"#3081DE"}
 #path:
 BASE_DIR=os.path.dirname(os.path.abspath(__file__))
 ASSETS_DIR=os.path.join(BASE_DIR,"assets")
@@ -35,7 +35,7 @@ def centerwindow(win,width,height):
     y=(win.winfo_screenheight()-height)//2
     win.geometry(f"{width}x{height}+{x}+{y}")
 #Main layout:
-def create_layout(win,active_page,username="Employee1",role="Employee",on_logout=None,on_navigate=None):
+def create_layout(win,active_page,username="user",role="role",on_logout=None,on_navigate=None):
     win.configure(fg_color=BG)
     centerwindow(win,1280,720)
     # Header
@@ -45,7 +45,7 @@ def create_layout(win,active_page,username="Employee1",role="Employee",on_logout
     #Name:
     Titles=ctk.CTkFrame(header,fg_color="transparent")
     Titles.pack(side="left",padx=20)
-    logo_image=ctk.CTkImage(light_image=Image.open("assets/logo.png"),dark_image=Image.open("assets/logo.png"),size=(60,60))
+    logo_image=ctk.CTkImage(light_image=Image.open(assetspath("logo.png")),dark_image=Image.open(assetspath("logo.png")),size=(60,60))
     logo=ctk.CTkLabel(Titles,text="",image=logo_image)
     logo.pack(side="left",padx=(0,10))
     title=ctk.CTkLabel(Titles,text="CyberGuard: Incidents Reporting System",font=("Segoe UI",19),text_color=WHITE)
@@ -53,10 +53,10 @@ def create_layout(win,active_page,username="Employee1",role="Employee",on_logout
     subtitle=ctk.CTkLabel(Titles,text="Incident Analysis & Decision Support",font=("Segoe UI",16),text_color=MUTED)
     subtitle.pack(padx=10,anchor="w")
     #Employee Info:
-    emplogo=ctk.CTkImage(light_image=Image.open("assets/user_icon.png"),dark_image=Image.open("assets/user_icon.png"),size=(30,30))
+    emplogo=ctk.CTkImage(light_image=Image.open(assetspath("user_icon.png")),dark_image=Image.open(assetspath("user_icon.png")),size=(30,30))
     emp_logo=ctk.CTkLabel(header,text="",image=emplogo)
     emp_logo.place(relx=0.72,rely=0.2)
-    position=ctk.CTkLabel(header,text=f"{username}-{role}",font=("Segoe UI",14,"bold"),text_color=WHITE)
+    position=ctk.CTkLabel(header,text=f"{username} - {role}",font=("Segoe UI",14,"bold"),text_color=WHITE)
     position.place(relx=0.75,rely=0.25) 
     #Logout button:
     logout_button=ctk.CTkButton(header,height=40,width=100,text="Logout",font=("Segoe UI",14,"bold"),text_color=WHITE,fg_color=HEADER,hover_color=PRIMARY_HOVER,border_width=1,border_color=PRIMARY_HOVER,command=on_logout)
@@ -69,7 +69,8 @@ def create_layout(win,active_page,username="Employee1",role="Employee",on_logout
     side_bar.pack(fill="y",side="left")
     side_bar.pack_propagate(False)
 
-    menu_items = ["Dashboard","New Incident","My Reports","Password"]
+    MENU_ITEMS = {"Employee": ["Dashboard","New Incident","My Reports","Password"],"Admin": ["Dashboard","All Incidents","Monthly Report","Password"]}
+    menu_items=MENU_ITEMS.get(role,MENU_ITEMS["Employee"])
     for item in menu_items:
         button=ctk.CTkButton(side_bar,text=item,font=("Segoe UI",16,"bold"),fg_color=PRIMARY if item==active_page else HEADER,text_color=WHITE,hover_color=PRIMARY,border_color=PRIMARY,border_width=2,width=200,height=60,corner_radius=8
         ,command=(lambda page=item:on_navigate(page)

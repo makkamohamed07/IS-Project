@@ -5,14 +5,9 @@ from PIL import Image,ImageTk,ImageOps
 import os
 from b_mainlayout import *
 
-def create_newincident(win, on_navigate=None, on_logout=None):
+def create_newincident(win,username="user",role="role",on_navigate=None, on_logout=None):
     win.title("Report New Incident")
-    content = create_layout(
-    win,
-    active_page="New Incident",
-    on_navigate=on_navigate,
-    on_logout=on_logout
-)
+    content = create_layout(win,username=username,role=role,active_page="New Incident",on_navigate=on_navigate,on_logout=on_logout)
 
     #Title frame:
     Title_frame=ctk.CTkFrame(content,fg_color="transparent")

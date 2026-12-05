@@ -8,6 +8,8 @@ from c_dashboard import create_dashboard
 from d_newincident import create_newincident
 from e_myreports import create_my_reports
 from f_password import create_password
+from g_admindashboard import create_admindashboard
+
 
 #Main Themes:
 ctk.set_widget_scaling(1.0)
@@ -30,19 +32,21 @@ def logout(win):
 
     create_login_window(win)
 
-def navigate(win, page):
+def navigate(win, page,username,role):
     for widget in win.winfo_children():
         widget.destroy()
 
     if page == "Dashboard":
-        create_dashboard(win,on_navigate=lambda selected: navigate(win, selected),on_logout=lambda: logout(win))
+        if role=="Admin":
+            create_admindashboard(win,username=username,role="Admin",on_navigate=lambda selected: navigate(win,selected,username,role),on_logout=lambda: logout(win))
+        else:
+            create_dashboard(win,username=username,role="Employee",on_navigate=lambda selected: navigate(win, selected,username,role),on_logout=lambda: logout(win))
     elif page == "New Incident":
-        create_newincident(win,on_navigate=lambda selected: navigate(win, selected),on_logout=lambda: logout(win))
+        create_newincident(win,username=username,role=role,on_navigate=lambda selected: navigate(win, selected,username,role),on_logout=lambda: logout(win))
     elif page == "My Reports":
-       create_my_reports(win,on_navigate=lambda selected: navigate(win, selected),on_logout=lambda: logout(win))
+       create_my_reports(win,username=username,role=role,on_navigate=lambda selected: navigate(win, selected,username,role),on_logout=lambda: logout(win))
     elif page == "Password":
-        create_password(win,on_navigate=lambda selected: navigate(win, selected),on_logout=lambda: logout(win))
-
+        create_password(win,username=username,role=role,on_navigate=lambda selected: navigate(win, selected,username,role),on_logout=lambda: logout(win))
 
 #Window:
 
@@ -127,20 +131,24 @@ def create_login_window(win):
     def login():
         username = username_entry.get().strip()
         password = password_entry.get()
-
         if not username or not password:
             messagebox.showerror("Login Error","Please enter your username and password.")
-
+            return
         
+        if username=="Admin1" and password=="888888":       
+            role="Admin"
         elif username == "mohamed" and password == "123456":
-            for widget in win.winfo_children():
-                widget.destroy()
-
-            create_dashboard(win,on_navigate=lambda selected: navigate(win, selected),on_logout=lambda: logout(win))
-
-
+            role="Employee"
         else:
             messagebox.showerror("Login Error","Invalid username or password.")
+            return
+
+        for widget in win.winfo_children():
+            widget.destroy()
+
+        navigate(win,"Dashboard",username,role)
+
+        
 
 
     #sign in button :

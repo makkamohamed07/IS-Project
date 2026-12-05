@@ -4,16 +4,9 @@ from tkinter import messagebox
 from PIL import Image,ImageTk,ImageOps
 import os
 from b_mainlayout import *
-def create_password(win, username="Employee1", role="Employee", on_navigate=None, on_logout=None):
+def create_password(win, username="user", role="role", on_navigate=None, on_logout=None):
     win.title("Password")
-    content=create_layout(
-    win,
-    active_page="Password",
-    username=username,
-    role=role,
-    on_navigate=on_navigate,
-    on_logout=on_logout
-)
+    content=create_layout(win,active_page="Password",username=username,role=role,on_navigate=on_navigate,on_logout=on_logout)
     #Title frame:
     Title_frame=ctk.CTkFrame(content,fg_color="transparent")
     Title_frame.pack(anchor="w",pady=5)

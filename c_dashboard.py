@@ -5,10 +5,10 @@ import os
 from b_mainlayout import *
 
 
-def create_dashboard(win,username="Employee1",on_navigate=None, on_logout=None):
+def create_dashboard(win,username="user",role="role",on_navigate=None, on_logout=None):
     
     win.title("Employee Dashboard")
-    content = create_layout(win,active_page="Dashboard",on_navigate=on_navigate,on_logout=on_logout)
+    content = create_layout(win,active_page="Dashboard",on_navigate=on_navigate,on_logout=on_logout,username=username,role=role)
 
     #Title frame:
     Title_frame=ctk.CTkFrame(content,fg_color="transparent")
@@ -22,14 +22,37 @@ def create_dashboard(win,username="Employee1",on_navigate=None, on_logout=None):
     #submessage:
     welcom=ctk.CTkLabel(content,text=f"Welcom {username}",font=("Segoe UI",16),text_color=MUTED)
     welcom.pack(anchor="w",padx=10,pady=(5,20))
+    reports = [
+        ("#101","Phishing","High","Pending","2026-10-28"),
+        ("#103","Phishing","Low","Resolved","2026-11-05"),
+        ("#104","Unauthorized Access","Medium","In Progress","2026-11-20")]
 
     #Cards:
+    def get_dashboard_data(reports):
+        total=len(reports)
+        high_count=0
+        pending_count=0
+        resolved_count=0
+        inProgress_count=0
+        for report in reports:
+            if report[2]=="High":
+                high_count+=1
+            if report[3]=="Pending":
+                pending_count+=1
+            if report[3]=="In Progress":
+                inProgress_count+=1
+            if report[3]=="Resolved":
+                resolved_count+=1
+        return total,high_count,pending_count,inProgress_count,resolved_count
+    
+    total,high_count,pending_count,inProgress_count,resolved_count=get_dashboard_data(reports)
+
     cards_frame=ctk.CTkFrame(content,fg_color="transparent")
     cards_frame.pack(fill="x",pady=10)
     pending=ctk.CTkImage(dark_image=Image.open(assetspath("pending.png")),size=(35,35))
     inprog=ctk.CTkImage(dark_image=Image.open(assetspath("in_progress.png")),size=(35,35))
     resolved=ctk.CTkImage(dark_image=Image.open(assetspath("resolved.png")),size=(35,35))
-    cards=[("My Reports","3",WHITE,None),("Pending","1",WHITE,pending),("In Progress","0",WHITE,inprog),("Resolved","2",WHITE,resolved)]
+    cards=[("My Reports",str(total),WHITE,None),("Pending",str(pending_count),WHITE,pending),("In Progress",str(inProgress_count),WHITE,inprog),("Resolved",str(inProgress_count),WHITE,resolved)]
     for text,number,color,image in cards:
         card=ctk.CTkFrame(cards_frame,fg_color=CARD,corner_radius=10,border_width=2,border_color=BORDER)
         card.pack(side="left",fill="both",expand=True,padx=10)
@@ -66,21 +89,18 @@ def create_dashboard(win,username="Employee1",on_navigate=None, on_logout=None):
         header_frame.grid_columnconfigure(i,weight=weights[i],uniform="table_columns")
         ctk.CTkLabel(header_frame,text=heading,text_color=WHITE,font=("Segoe UI",15,"bold"),anchor="w").grid(row=0,column=i)
  
-    reports = [
-    ("#101","Phishing","High","Pending","2026-11-20"),
-    ("#103","Phishing","Low","Resolved","2026-11-05"),
-    ("#104","Unauthorized Access","Medium","Resolved","2026-10-28")]
+    
     for report in reports:
         row_frame=ctk.CTkFrame(table_frame,fg_color=CARD,corner_radius=10)
-        row_frame.pack(fill="both",expand=True,padx=5,pady=5) 
+        row_frame.pack(fill="x",expand=True,padx=5,pady=5) 
         for i,value in enumerate(report):
             row_frame.grid_columnconfigure(i,weight=weights[i],uniform="table_columns")
             if i==2:
-                ctk.CTkLabel(row_frame,text=value,text_color=WHITE,font=("Segoe UI",20,),fg_color=PRIORITY_COLORS[value],width=40,height=21,corner_radius=10,anchor="w").grid(row=0,column=i,padx=5,pady=5)
+                ctk.CTkLabel(row_frame,text=value,text_color=WHITE,font=("Segoe UI",20),fg_color=PRIORITY_COLORS[value],width=40,height=20,corner_radius=10,anchor="w").grid(row=0,column=i,padx=5,pady=5)
             elif i==3:
-                ctk.CTkLabel(row_frame,text=value,text_color=WHITE,font=("Segoe UI",20,),fg_color=STATUS_COLORS[value],width=40,height=21,corner_radius=10,anchor="w").grid(row=0,column=i,padx=5,pady=5)
+                ctk.CTkLabel(row_frame,text=value,text_color=WHITE,font=("Segoe UI",20),fg_color=STATUS_COLORS[value],width=40,height=20,corner_radius=10,anchor="w").grid(row=0,column=i,padx=5,pady=5)
             else:
-                ctk.CTkLabel(row_frame,text=value,text_color=WHITE,font=("Segoe UI",20,),anchor="w").grid(row=0,column=i,padx=5)
+                ctk.CTkLabel(row_frame,text=value,text_color=WHITE,font=("Segoe UI",20),anchor="w").grid(row=0,column=i,padx=5,pady=5)
     
 # Main Window
 
