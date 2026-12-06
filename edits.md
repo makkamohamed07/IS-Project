@@ -195,3 +195,62 @@ git diff -- a_loginpage.py b_mainlayout.py c_dashboard.py d_newincident.py e_myr
 ```
 
 **Accuracy note:** The descriptions above record intended/observed changes from the working session. The actual Git diff is the authoritative source for exactly which lines changed relative to Makka's original code.
+
+
+12/6/2026
+
+CyberGuard — Frontend Change Log
+Update summary (December 2026)
+This document summarizes the frontend changes and prototype features completed since the previous team handoff. It is intended to help teammates, especially the frontend owner, review changes before backend integration.
+Status note: Most features below are implemented as UI/prototype flows. The frontend has not yet been integrated with the shared SQLite database. Do not treat prototype behavior as production-ready authentication or persistence.
+
+1. Navigation and layout
+- Preserved the existing CustomTkinter visual style and shared layout (b_mainlayout.py).
+- Connected navigation between employee and admin pages through a_loginpage.py.
+- Added an admin sidebar destination for Password Requests.
+- Worked on the logout flow so it returns to the login screen.
+- Fixed page callback / widget placement issues encountered during development.
+Why: Make the existing screens accessible through a consistent interface without redesigning the original layout.
+2. Employee pages
+- Dashboard (c_dashboard.py): Existing employee landing page included in the navigation flow.
+- New Incident (d_newincident.py): Existing incident submission UI included in the navigation flow.
+- My Reports (e_myreports.py): Existing employee report-viewing UI included in the navigation flow.
+- Password (f_password.py): Existing password-related UI includes a request action for the prototype flow.
+Current limitation: These screens still require integration with the shared database and backend services to persist and retrieve real records.
+3. Admin pages
+- Admin Dashboard (g_admindashboard.py): Connected to the admin navigation flow.
+- All Incidents (h_allincidents.py): Implemented a prototype incident list, filtering and status-management interface using sample/in-memory incidents.
+- Monthly Report (i_monthlyreport.py): Added a prototype reporting interface using the incident data currently available to the app.
+- Password Requests (l_admin_password_requests.py): Added a scrollable admin list of recovery requests with Approve and Reject actions, request statuses, and a generated code shown upon approval.
+Why: Complete the admin-facing screens and enable end-to-end UI demonstrations before connecting persistent data.
+4. Forgot Password / recovery prototype
+Files involved: a_loginpage.py, k_password_requests.py, l_admin_password_requests.py.
+- Changed Forgot Password to open a separate CTkToplevel window, leaving the login window in place.
+- Added two tabs: Request Recovery and Enter Recovery Code.
+- Added a username-based request form with required-field validation.
+- Added a shared in-memory request list that the admin page can display.
+- Added admin approval/rejection handling.
+- On approval, generated a cryptographically random six-digit recovery code using secrets.
+- Added a 10-minute expiration and an attempt counter, with a maximum of three attempts in the prototype.
+- Added code verification with a hash comparison and success/failure dialogs.
+- Fixed an indentation issue that had prevented the Verify Code button from appearing.
+- Manually confirmed that the valid-code flow displays “Your recovery code has been verified.”
+Why: Demonstrate the employee-to-admin recovery workflow and validate the UI before connecting it to database-backed authentication.
+Important security and functional limitations
+- Recovery requests and codes are currently stored in memory, so they are not persistent.
+- Successful code verification currently displays a confirmation; it does not yet securely reset the account password.
+- The recovery code must be consumed after a successful password reset; replay prevention and atomic verification/reset still need implementation.
+- Identity verification and a secure code-delivery process must be defined.
+- Current login credentials are prototype/hardcoded values and must be replaced by database authentication.
+- Any prototype code must be reviewed for race conditions, authorization and error handling before production use.
+5. Shared database integration — planned, not completed
+A teammate provided a separate SQLite database implementation containing security_system.db, database.py, init_db.py, add_users.py, and security_utils.py.
+
+Team decision: Use the accounts already present in the teammate's database instead of the frontend's temporary mohamed and Admin1 accounts.
+
+Next implementation stages:
+1. Connect login and roles to database-backed authentication.
+2. Integrate password requests, recovery-code verification and password resets with persistent storage.
+3. Persist employee incident submissions, statuses, comments and history.
+4. Generate monthly reports and decision-support views from actual stored incidents.
+5. Test access control, account lockout, error paths, and data persistence.

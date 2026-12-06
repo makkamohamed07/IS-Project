@@ -9,6 +9,13 @@ from d_newincident import create_newincident
 from e_myreports import create_my_reports
 from f_password import create_password
 from g_admindashboard import create_admindashboard
+from h_allincidents import create_allincidents
+from i_monthlyreport import create_monthlyreport
+from l_admin_password_requests import create_admin_password_requests
+from k_password_requests import submit_password_request
+from k_password_requests import get_password_requests
+from k_password_requests import verify_recovery_code
+
 
 
 #Main Themes:
@@ -32,6 +39,181 @@ def logout(win):
 
     create_login_window(win)
 
+
+def open_recovery_page(win):
+    recovery_window = ctk.CTkToplevel(win)
+    recovery_window.title("CyberGuard - Password Recovery")
+    recovery_window.geometry("500x530")
+    recovery_window.resizable(False, False)
+    recovery_window.configure(fg_color=BG_COLOR)
+
+   
+    ctk.CTkLabel(
+        recovery_window,
+        text="Password Recovery",
+        font=("Segoe UI", 26, "bold"),
+        text_color=TEXT_COLOR
+    ).pack(pady=(35, 10))
+
+    ctk.CTkLabel(
+        recovery_window,
+        text="Enter your username to request password recovery.",
+        font=("Segoe UI", 13),
+        text_color=SECONDARY_TEXT
+    ).pack(pady=(0, 20))
+
+    
+    tabs = ctk.CTkTabview(
+        recovery_window,
+        width=420,
+        height=310,
+        fg_color=CARD_COLOR,
+        segmented_button_fg_color=ENTRY_COLOR,
+        segmented_button_selected_color=BLUE
+    )
+    tabs.pack(pady=10, padx=20)
+
+    tabs.add("Request Recovery")
+    tabs.add("Enter Recovery Code")
+
+    request_tab = tabs.tab("Request Recovery")
+    code_tab = tabs.tab("Enter Recovery Code")
+
+    request_username = ctk.CTkEntry(
+        request_tab,
+        width=320,
+        height=40,
+        placeholder_text="Username",
+        fg_color=ENTRY_COLOR,
+        border_color=BORDER_COLOR
+    )
+    request_username.pack(pady=(15, 10))
+
+    
+    def send_recovery_request():
+        username = request_username.get().strip()
+
+        if not username:
+            messagebox.showwarning(
+                "Missing Username",
+                "Please enter your username.",
+                parent=recovery_window
+            )
+            return
+
+        if username != "mohamed":
+            messagebox.showinfo(
+                "Request Received",
+                "If this account exists, the request will be reviewed.",
+                parent=recovery_window
+            )
+            return
+
+        success = submit_password_request(username)
+
+        print("Request submitted:", success)
+        print("Current requests:", get_password_requests())
+
+        if success:
+            messagebox.showinfo(
+                "Request Submitted",
+                "Your request has been sent to the Admin.",
+                parent=recovery_window
+            )
+        else:
+            messagebox.showinfo(
+                "Request Status",
+                "You already have an active recovery request.",
+                parent=recovery_window
+            )
+
+    ctk.CTkButton(
+        request_tab,
+        text="Submit Request",
+        width=200,
+        height=40,
+        fg_color=BLUE,
+        command=send_recovery_request
+    ).pack(pady=15)
+
+    code_username = ctk.CTkEntry(
+        code_tab,
+        width=320,
+        height=40,
+        placeholder_text="Username",
+        fg_color=ENTRY_COLOR,
+        border_color=BORDER_COLOR
+    )
+    code_username.pack(pady=(10, 8))
+
+    recovery_code = ctk.CTkEntry(
+        code_tab,
+        width=320,
+        height=40,
+        placeholder_text="6-digit Recovery Code",
+        fg_color=ENTRY_COLOR,
+        border_color=BORDER_COLOR
+    )
+    recovery_code.pack(pady=8)
+
+
+    def check_recovery_code():
+        username = code_username.get().strip()
+        code = recovery_code.get().strip()
+
+        if not username or not code:
+            messagebox.showwarning(
+                "Missing Information",
+                "Please enter your username and recovery code.",
+                parent=recovery_window
+            )
+            return
+
+        if len(code) != 6 or not code.isascii() or not code.isdigit():
+            messagebox.showerror(
+                "Invalid Code",
+                "Recovery code must contain exactly 6 digits.",
+                parent=recovery_window
+            )
+            return
+
+        if verify_recovery_code(username, code):
+            messagebox.showinfo(
+                "Verification Successful",
+                "Your recovery code has been verified.",
+                parent=recovery_window
+            )
+        else:
+            messagebox.showerror(
+                "Verification Failed",
+                "Invalid, expired, or locked recovery code.",
+                parent=recovery_window
+            )
+
+    verify_button = ctk.CTkButton(
+        code_tab,
+        text="Verify Code",
+        width=200,
+        height=40,
+        fg_color=BLUE,
+        command=check_recovery_code
+    )
+    verify_button.pack(pady=15)
+
+    ctk.CTkButton(
+        recovery_window,
+        text="Cancel",
+        width=180,
+        fg_color="transparent",
+        border_width=1,
+        border_color=BORDER_COLOR,
+        command=recovery_window.destroy
+    ).pack(pady=10)
+
+
+    
+
+
 def navigate(win, page,username,role):
     for widget in win.winfo_children():
         widget.destroy()
@@ -45,9 +227,38 @@ def navigate(win, page,username,role):
         create_newincident(win,username=username,role=role,on_navigate=lambda selected: navigate(win, selected,username,role),on_logout=lambda: logout(win))
     elif page == "My Reports":
        create_my_reports(win,username=username,role=role,on_navigate=lambda selected: navigate(win, selected,username,role),on_logout=lambda: logout(win))
+    
+    
+    elif page == "Password Requests" and role == "Admin":
+        create_admin_password_requests(
+            win,
+            username=username,
+            role=role,
+            on_navigate=lambda selected: navigate(win, selected, username, role),
+            on_logout=lambda: logout(win)
+        )
+
+    
     elif page == "Password":
         create_password(win,username=username,role=role,on_navigate=lambda selected: navigate(win, selected,username,role),on_logout=lambda: logout(win))
+    elif page == "All Incidents" and role == "Admin":
+        create_allincidents(
+            win,
+            username=username,
+            role=role,
+            on_navigate=lambda selected: navigate(win, selected, username, role),
+            on_logout=lambda: logout(win)
+        ) 
+    elif page == "Monthly Report" and role == "Admin":
+        create_monthlyreport(
+            win,
+            username=username,
+            role=role,
+            on_navigate=lambda selected: navigate(win, selected, username, role),
+            on_logout=lambda: logout(win)
+        )
 
+   
 #Window:
 
 def centerwindow(win,width,height):
@@ -56,6 +267,8 @@ def centerwindow(win,width,height):
     win.geometry(f"{width}x{height}+{x}+{y}")
 
 def create_login_window(win):
+    for widget in list(win.winfo_children()):
+     widget.destroy()
     #Main Window Configuration
     win.title("Cybersecurity Incident Reporting System")
     centerwindow(win,1280,720)
@@ -123,7 +336,14 @@ def create_login_window(win):
     eye_button.place(relx=0.8,rely=0.6)
 
     #Forget Password:
-    forgot_button=ctk.CTkButton(login_card,text="Forgot Password?",font=("Segoe UI",14),text_color="#90E0F8",fg_color="transparent")
+    forgot_button = ctk.CTkButton(
+    login_card,
+    text="Forgot Password?",
+    font=("Segoe UI", 14),
+    text_color="#90E0F8",
+    fg_color="transparent",
+    command=lambda: open_recovery_page(win)
+)
     forgot_button.place(relx=0.35,rely=0.8)
 
   
@@ -143,10 +363,7 @@ def create_login_window(win):
             messagebox.showerror("Login Error","Invalid username or password.")
             return
 
-        for widget in win.winfo_children():
-            widget.destroy()
-
-        navigate(win,"Dashboard",username,role)
+        navigate(win, "Dashboard", username, role)
 
         
 

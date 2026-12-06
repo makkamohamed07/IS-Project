@@ -4,6 +4,8 @@ from tkinter import messagebox
 from PIL import Image,ImageTk,ImageOps
 import os
 from b_mainlayout import *
+from k_password_requests import submit_password_request
+
 def create_password(win, username="user", role="role", on_navigate=None, on_logout=None):
     win.title("Password")
     content=create_layout(win,active_page="Password",username=username,role=role,on_navigate=on_navigate,on_logout=on_logout)
@@ -60,10 +62,47 @@ def create_password(win, username="user", role="role", on_navigate=None, on_logo
     button_frame=ctk.CTkFrame(content,fg_color="transparent")
     button_frame.pack(fill="x",padx=10,pady=40)
     button_frame.pack_propagate(False)
+
+   
+    def request_password_change():
+        if role != "Employee":
+            messagebox.showerror(
+                "Access Denied",
+                "Only employees can submit password change requests."
+            )
+            return
+
+        success = submit_password_request(username)
+
+        if success:
+            messagebox.showinfo(
+                "Request Submitted",
+                "Your password change request has been sent to the Admin for approval."
+            )
+        else:
+            messagebox.showwarning(
+                "Pending Request",
+                "You already have a pending password change request."
+            )
+
+
+
     
     #update password button:
-    update_password_button=ctk.CTkButton(button_frame,width=300,height=40,text="Update Password",text_color=WHITE,font=("Segoe UI",18,"bold"),fg_color=BUTTON,border_color=TEXT,border_width=1)
-    update_password_button.place(relx=0.09,rely=0.2)
+
+    update_password_button = ctk.CTkButton(
+        button_frame,
+        width=300,
+        height=40,
+        text="Request Password Change",
+        text_color=WHITE,
+        font=("Segoe UI", 18, "bold"),
+        fg_color=BUTTON,
+        border_color=TEXT,
+        border_width=1,
+        command=request_password_change
+    )
+    update_password_button.place(relx=0.09, rely=0.2)
     
     #password requirements:
     req_frame=ctk.CTkFrame(content,fg_color=HEADER,corner_radius=10,border_color=BORDER,border_width=2,width=350,height=350)

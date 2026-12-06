@@ -69,7 +69,11 @@ def create_layout(win,active_page,username="user",role="role",on_logout=None,on_
     side_bar.pack(fill="y",side="left")
     side_bar.pack_propagate(False)
 
-    MENU_ITEMS = {"Employee": ["Dashboard","New Incident","My Reports","Password"],"Admin": ["Dashboard","All Incidents","Monthly Report","Password"]}
+    MENU_ITEMS = {
+    "Employee": ["Dashboard", "New Incident", "My Reports", "Password"],
+    "Admin": ["Dashboard", "All Incidents", "Monthly Report", "Password Requests"]
+}
+    
     menu_items=MENU_ITEMS.get(role,MENU_ITEMS["Employee"])
     for item in menu_items:
         button=ctk.CTkButton(side_bar,text=item,font=("Segoe UI",16,"bold"),fg_color=PRIMARY if item==active_page else HEADER,text_color=WHITE,hover_color=PRIMARY,border_color=PRIMARY,border_width=2,width=200,height=60,corner_radius=8
