@@ -15,7 +15,8 @@ from l_admin_password_requests import create_admin_password_requests
 from k_password_requests import submit_password_request
 from k_password_requests import get_password_requests
 from k_password_requests import verify_recovery_code
-
+from m_authentication import authenticate_user
+from n_manage_accounts import create_manage_accounts
 
 
 #Main Themes:
@@ -257,7 +258,16 @@ def navigate(win, page,username,role):
             on_navigate=lambda selected: navigate(win, selected, username, role),
             on_logout=lambda: logout(win)
         )
-
+    elif page == "Manage Accounts" and role == "Admin":
+        create_manage_accounts(
+            win,
+            username=username,
+            role=role,
+            on_navigate=lambda selected: navigate(
+                win, selected, username, role
+            ),
+            on_logout=lambda: logout(win)
+        )
    
 #Window:
 
@@ -348,33 +358,51 @@ def create_login_window(win):
 
   
 
+ ## function by Mohamed for backend authentication   
+
     def login():
-        username = username_entry.get().strip()
-        password = password_entry.get()
-        if not username or not password:
-            messagebox.showerror("Login Error","Please enter your username and password.")
-            return
-        
-        if username=="Admin1" and password=="888888":       
-            role="Admin"
-        elif username == "mohamed" and password == "123456":
-            role="Employee"
-        else:
-            messagebox.showerror("Login Error","Invalid username or password.")
+        username = username_entry.get().strip()   #| Reading User Input
+        password = password_entry.get()           
+
+        if not username or not password:          #input validation 
+            messagebox.showerror(
+                "Login Error",
+                "Please enter your username and password."
+            )
             return
 
-        navigate(win, "Dashboard", username, role)
+        try:
+            user, error = authenticate_user(username, password)   #4 Calling Backend Authentication
+        except Exception:
+            messagebox.showerror(
+                "Login Error",
+                "Unable to complete login. Please try again."      #5 exception handling 
+            )
+            return
 
-        
+        if error:
+            messagebox.showerror("Login Error", error)
+            return
 
+        navigate(win, "Dashboard", user["username"], user["role"])
 
-    #sign in button :
-    sign_in_button = ctk.CTkButton(login_card,height=30,width=200,text="Sign In",fg_color=BUTTON,border_color=TEXT,border_width=1,text_color="white",font=("Segoe UI", 16, "bold"),command=login)
+   
+    sign_in_button = ctk.CTkButton(
+        login_card,
+        height=30,
+        width=200,
+        text="Sign In",
+        fg_color=BUTTON,
+        border_color=TEXT,
+        border_width=1,
+        text_color="white",
+        font=("Segoe UI", 16, "bold"),
+        command=login
+    )
     sign_in_button.pack(pady=10)
 
-
-    
     return username_entry, password_entry, sign_in_button
+
 
 Main_window=ctk.CTk()
 create_login_window(Main_window)

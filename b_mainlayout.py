@@ -71,7 +71,7 @@ def create_layout(win,active_page,username="user",role="role",on_logout=None,on_
 
     MENU_ITEMS = {
     "Employee": ["Dashboard", "New Incident", "My Reports", "Password"],
-    "Admin": ["Dashboard", "All Incidents", "Monthly Report", "Password Requests"]
+    "Admin": ["Dashboard", "All Incidents", "Monthly Report", "Password Requests","Manage Accounts"]
 }
     
     menu_items=MENU_ITEMS.get(role,MENU_ITEMS["Employee"])
