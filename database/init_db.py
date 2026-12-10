@@ -1,6 +1,6 @@
 import sys
 
-from database import DB_PATH, TABLES, DatabaseError, fetch_all, init_database
+from database.database import DB_PATH, TABLES, DatabaseError, fetch_all, init_database
 
 
 def main():

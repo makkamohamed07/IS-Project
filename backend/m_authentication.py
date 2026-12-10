@@ -1,12 +1,5 @@
-import sys
-from pathlib import Path
-
-DB_FOLDER = Path(__file__).resolve().parent / "data-base-vol-3-main"
-sys.path.insert(0, str(DB_FOLDER))
-
-import database as db
-from security_utils import verify_password
-
+from database import database as db
+from .security_utils import verify_password
  
 def authenticate_user(username, password):
     user = db.fetch_one(

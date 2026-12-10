@@ -1,9 +1,10 @@
+from frontend.sample_reports import admin_reports
 import tkinter as tk
 import customtkinter as ctk
 from tkinter import messagebox
 from PIL import Image,ImageTk,ImageOps
 import os
-from b_mainlayout import *
+from frontend.b_mainlayout import *
 
 def create_admindashboard(win,username="user",role="Admin",on_navigate=None, on_logout=None):
     win.title("Admin Dashboard")
@@ -21,12 +22,7 @@ def create_admindashboard(win,username="user",role="Admin",on_navigate=None, on_
     welcom=ctk.CTkLabel(content,text=f"Welcome {username}",font=("Segoe UI",16),text_color=MUTED)
     welcom.pack(anchor="w",padx=10,pady=(5,20))
 
-    recent_reports = [
-            ("#101", "Phishing", "High", "Pending", "Mohamed", "2026-10-28"),
-            ("#102", "Malware", "Medium", "In Progress", "Ahmed", "2026-12-02"),
-            ("#103", "Phishing","Low","Resolved","Mohamed","2026-11-05"),
-            ("#104", "Unauthorized Access", "Medium", "In Progress", "Mohamed", "2026-11-20"),
-             ("#108", "Malware","High","In Progress","Yessen","2026-11-27")]
+    recent_reports = admin_reports.copy()
     #Cards:
     def get_dashboard_data(reports):
         total=len(reports)

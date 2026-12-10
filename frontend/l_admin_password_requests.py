@@ -1,7 +1,7 @@
 
 import customtkinter as ctk
-from b_mainlayout import *
-from k_password_requests import get_password_requests, update_request_status
+from frontend.b_mainlayout import *
+from backend.k_password_requests import get_password_requests, update_request_status
 from tkinter import messagebox
 
 def create_admin_password_requests(win, username="user", role="Admin",

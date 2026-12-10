@@ -1,10 +1,9 @@
-
 import customtkinter as ctk
-from b_mainlayout import *
-from h_allincidents import incidents
+from tkinter import messagebox
 from datetime import datetime
-from collections import Counter
 
+from frontend.b_mainlayout import *
+from backend.o_incident_management import get_monthly_report    # function to get monthly incident data from the backend
 
 def create_monthlyreport(win, username="user", role="Admin",
                          on_navigate=None, on_logout=None):
@@ -71,18 +70,24 @@ def create_monthlyreport(win, username="user", role="Admin",
     year_filter.set(str(datetime.now().year))
 
 
-    def get_monthly_incidents():
+# Function to load the monthly report data from the backend
+
+    def load_monthly_report():
         selected_month = datetime.strptime(
             month_filter.get(), "%B"
         ).month
 
         selected_year = int(year_filter.get())
 
-        return [
-            incident for incident in incidents
-            if datetime.strptime(incident["date"], "%Y-%m-%d").month == selected_month
-            and datetime.strptime(incident["date"], "%Y-%m-%d").year == selected_year
-        ]
+        report, error = get_monthly_report(
+            selected_year,
+            selected_month
+        )
+
+        if error:
+            raise ValueError(error)
+
+        return report
 
     stats_frame = ctk.CTkFrame(
         content,
@@ -125,40 +130,27 @@ def create_monthlyreport(win, username="user", role="Admin",
 
         cards[label] = value_label
 
-    def update_statistics():
-        monthly_incidents = get_monthly_incidents()
+# Function to update the statistics cards based on the monthly report data on the frontend
+        def update_statistics(report):
+         totals = report["totals"]
 
-        total = len(monthly_incidents)
-
-        pending = sum(
-            1 for incident in monthly_incidents
-            if incident["status"] == "Pending"
+         cards["Total Incidents"].configure(
+            text=str(totals["total"])
         )
 
-        in_progress = sum(
-            1 for incident in monthly_incidents
-            if incident["status"] == "In Progress"
+         cards["Pending"].configure(
+            text=str(totals["pending"])
         )
 
-        resolved = sum(
-            1 for incident in monthly_incidents
-            if incident["status"] == "Resolved"
+         cards["In Progress"].configure(
+            text=str(totals["in_progress"])
         )
 
-        cards["Total Incidents"].configure(text=str(total))
-        cards["Pending"].configure(text=str(pending))
-        cards["In Progress"].configure(text=str(in_progress))
-        cards["Resolved"].configure(text=str(resolved))
+         cards["Resolved"].configure(
+            text=str(totals["resolved"])
+        )
 
-    month_filter.configure(
-        command=lambda value: update_statistics()
-    )
 
-    year_filter.configure(
-        command=lambda value: update_statistics()
-    )
-
-    update_statistics()
     
     
     analysis_frame = ctk.CTkFrame(
@@ -186,16 +178,11 @@ def create_monthlyreport(win, username="user", role="Admin",
         pady=(0, 15)
     )
 
-    def update_attack_analysis():
+    def update_attack_analysis(report):
         for widget in analysis_results.winfo_children():
             widget.destroy()
 
-        monthly_incidents = get_monthly_incidents()
-
-        attack_counts = Counter(
-            incident["attack_type"]
-            for incident in monthly_incidents
-        )
+        attack_counts = report["by_attack"]
 
         if not attack_counts:
             ctk.CTkLabel(
@@ -206,7 +193,10 @@ def create_monthlyreport(win, username="user", role="Admin",
             ).pack(pady=20)
             return
 
-        for attack_type, count in attack_counts.most_common():
+        for attack in attack_counts:
+            attack_type = attack["attack_type"]
+            count = attack["total"]
+
             row = ctk.CTkFrame(
                 analysis_results,
                 fg_color=CARD_HOVER,
@@ -228,21 +218,7 @@ def create_monthlyreport(win, username="user", role="Admin",
                 text_color=SUCCESS
             ).pack(side="right", padx=15)
 
-    month_filter.configure(
-        command=lambda value: (
-            update_statistics(),
-            update_attack_analysis()
-        )
-    )
-
-    year_filter.configure(
-        command=lambda value: (
-            update_statistics(),
-            update_attack_analysis()
-        )
-    )
-
-    update_attack_analysis()
+    
     
     recommendations_frame = ctk.CTkFrame(
         content,
@@ -263,29 +239,20 @@ def create_monthlyreport(win, username="user", role="Admin",
         fg_color="transparent"
     )
     recommendations_results.pack(fill="x", padx=20, pady=(0, 15))
+    
+# function to generate recommendations based on the monthly report data
 
-    def update_recommendations():
+    def update_recommendations(report):
         for widget in recommendations_results.winfo_children():
             widget.destroy()
 
-        monthly_incidents = get_monthly_incidents()
+        totals = report["totals"]
+        attack_counts = report["by_attack"]
+
         recommendations = []
 
-        high_priority = sum(
-            1 for incident in monthly_incidents
-            if incident["priority"] == "High"
-            and incident["status"] != "Resolved"
-        )
-
-        pending = sum(
-            1 for incident in monthly_incidents
-            if incident["status"] == "Pending"
-        )
-
-        attack_counts = Counter(
-            incident["attack_type"]
-            for incident in monthly_incidents
-        )
+        high_priority = totals.get("high_unresolved", 0)
+        pending = totals["pending"]
 
         if high_priority:
             recommendations.append(
@@ -297,7 +264,10 @@ def create_monthlyreport(win, username="user", role="Admin",
                 f"Follow up on {pending} pending incident(s)."
             )
 
-        for attack_type, count in attack_counts.items():
+        for attack in attack_counts:
+            attack_type = attack["attack_type"]
+            count = attack["total"]
+
             if count >= 2:
                 recommendations.append(
                     f"Investigate recurring {attack_type} incidents ({count} reports)."
@@ -319,20 +289,34 @@ def create_monthlyreport(win, username="user", role="Admin",
                 wraplength=750
             ).pack(fill="x", pady=5)
 
+    
+
+
+# Refresh report data when month or year selection changes
+    def refresh_report():
+        try:
+            report = load_monthly_report()
+
+            print("MONTHLY REPORT DATA:", report)
+
+            update_statistics(report)
+            update_attack_analysis(report)
+            update_recommendations(report)
+
+        except Exception as error:
+            print(f"Monthly report error: {error}")
+
+            messagebox.showerror(
+                "Report Error",
+                "Unable to load monthly security report."
+            )
+
     month_filter.configure(
-        command=lambda value: (
-            update_statistics(),
-            update_attack_analysis(),
-            update_recommendations()
-        )
+        command=lambda value: refresh_report()
     )
 
     year_filter.configure(
-        command=lambda value: (
-            update_statistics(),
-            update_attack_analysis(),
-            update_recommendations()
-        )
+        command=lambda value: refresh_report()
     )
 
-    update_recommendations()
+    refresh_report()

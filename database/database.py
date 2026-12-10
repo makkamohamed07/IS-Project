@@ -5,7 +5,6 @@ from pathlib import Path
 
 DB_PATH = Path(__file__).resolve().parent / "security_system.db"
 
-
 class DatabaseError(Exception):
     """Raised when a database operation fails."""
 TABLES = {
