@@ -3,8 +3,8 @@ import customtkinter as ctk
 from tkinter import messagebox
 from PIL import Image,ImageTk,ImageOps
 import os
-from b_mainlayout import *
-from k_password_requests import submit_password_request
+from frontend.b_mainlayout import *
+from backend.k_password_requests import submit_password_request
 
 def create_password(win, username="user", role="role", on_navigate=None, on_logout=None):
     win.title("Password")

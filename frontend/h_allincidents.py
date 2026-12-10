@@ -1,41 +1,15 @@
 
-import customtkinter as ctk
-from b_mainlayout import *
 
-incidents = [
-    {
-        "id": 1,
-        "employee": "Mohamed",
-        "attack_type": "Phishing",
-        "priority": "High",
-        "status": "Pending",
-        "date": "2026-12-01"
-    },
-    {
-        "id": 2,
-        "employee": "Ahmed",
-        "attack_type": "Malware",
-        "priority": "High",
-        "status": "In Progress",
-        "date": "2026-12-02"
-    },
-    {
-        "id": 3,
-        "employee": "Sara",
-        "attack_type": "Unauthorized Access",
-        "priority": "Medium",
-        "status": "Resolved",
-        "date": "2026-12-03"
-    },
-    {
-        "id": 4,
-        "employee": "Omar",
-        "attack_type": "Social Engineering",
-        "priority": "Low",
-        "status": "Pending",
-        "date": "2026-12-04"
-    }
-]
+import customtkinter as ctk
+from tkinter import messagebox
+
+from frontend.b_mainlayout import *
+from backend.o_incident_management import (
+    get_all_incidents,
+    update_incident_status,
+    get_monthly_report
+)
+
 
 
 def create_allincidents(win, username="user", role="Admin",
@@ -141,11 +115,38 @@ def create_allincidents(win, username="user", role="Admin",
     )
     rows_frame.pack(fill="both", expand=True, padx=10, pady=(0, 10))
 
-    
-    def change_status(incident, new_status):
-        incident["status"] = new_status
-        display_incidents(search_entry.get())
 
+    incidents = get_all_incidents()  # Fetch all incidents from the backend
+
+    
+    
+# Function to change the status of an incident that call the backend function of update_incident_status 
+
+    def change_status(incident, new_status):
+        try:
+            success, message = update_incident_status(
+                username,
+                incident["incident_id"],
+                new_status,
+                "Status changed by admin"
+            )
+
+            if success:
+                messagebox.showinfo("Success", message)
+            else:
+                messagebox.showerror("Update Failed", message)
+
+        except Exception as error:
+            print(f"Status update error: {error}")
+            messagebox.showerror(
+                "Error",
+                "Unable to update incident status."
+            )
+
+        refresh_incidents()      # Refresh the incidents list after status change
+
+  
+  
     def display_incidents(search_text=""):
         for widget in rows_frame.winfo_children():
             widget.destroy()
@@ -155,22 +156,22 @@ def create_allincidents(win, username="user", role="Admin",
         selected_status = status_filter.get()
         selected_priority = priority_filter.get()
 
-        filtered = [
-            incident for incident in incidents
-            if (
-                search_text in str(incident["id"]).lower()
-                or search_text in incident["employee"].lower()
-                or search_text in incident["attack_type"].lower()
-            )
-            and (
-                selected_status == "All Status"
-                or incident["status"] == selected_status
-            )
-            and (
-                selected_priority == "All Priorities"
-                or incident["priority"] == selected_priority
-            )
-        ]
+        filtered = [                            # filtering baed on search text, status and priority from the backend incidents list
+    incident for incident in incidents
+    if (
+        search_text in str(incident["incident_id"]).lower()
+        or search_text in incident["employee"].lower()
+        or search_text in incident["attack_type"].lower()
+    )
+    and (
+        selected_status == "All Status"
+        or incident["status"] == selected_status
+    )
+    and (
+        selected_priority == "All Priorities"
+        or incident["priority"] == selected_priority
+    )
+]
 
         if not filtered:
             ctk.CTkLabel(
@@ -189,13 +190,13 @@ def create_allincidents(win, username="user", role="Admin",
             )
             row.pack(fill="x", padx=5, pady=4)
 
-            values = [
-                incident["id"],
+            values = [                                      # values to display in the table for each incident
+                incident["incident_id"],
                 incident["employee"],
                 incident["attack_type"],
                 incident["priority"],
                 incident["status"],
-                incident["date"]
+                incident["created_at"][:10]  # display only the date part
             ]
 
             for index, (value, width) in enumerate(zip(values, widths)):
@@ -226,6 +227,7 @@ def create_allincidents(win, username="user", role="Admin",
                 button_hover_color=PRIMARY_HOVER,
                 command=lambda value, inc=incident: change_status(inc, value)
             )
+            
             status_menu.set(incident["status"])
             status_menu.pack(side="left", padx=5)
 
@@ -233,6 +235,13 @@ def create_allincidents(win, username="user", role="Admin",
         "<KeyRelease>",
         lambda event: display_incidents(search_entry.get())
     )
+
+    
+    def refresh_incidents():    # Refresh the incidents list by fetching the latest data from the backend and updating the display
+        nonlocal incidents      # Fetch the latest incidents from the backend fuction get_all_incidents
+
+        incidents = get_all_incidents()    # to read the the incidents from database and update the incidents list
+        display_incidents(search_entry.get())
 
     status_filter.configure(
         command=lambda value: display_incidents(search_entry.get())

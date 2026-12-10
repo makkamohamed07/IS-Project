@@ -13,4 +13,4 @@ env/
 *.sqlite3-*
 *.pem
 *.key
-/data-base-vol-3-main/add_users.py
+/backend/add_users.py

@@ -1,8 +1,8 @@
 import customtkinter as ctk
-from b_mainlayout import create_layout, WHITE, MUTED
-from m_authentication import get_employee_accounts
+from frontend.b_mainlayout import create_layout, WHITE, MUTED
+from backend.m_authentication import get_employee_accounts
 from tkinter import dialog, dialog, messagebox
-from m_authentication import unlock_employee_direct
+from backend.m_authentication import unlock_employee_direct
 
 
 def create_manage_accounts(

@@ -254,3 +254,277 @@ Next implementation stages:
 3. Persist employee incident submissions, statuses, comments and history.
 4. Generate monthly reports and decision-support views from actual stored incidents.
 5. Test access control, account lockout, error paths, and data persistence.
+
+
+
+
+
+
+12/10/2026
+
+# CyberGuard — Development 
+
+**Project:** Cybersecurity Incident Management & Decision Support System  
+**Technology Stack:** Python, CustomTkinter, SQLite  
+**Branch:** `refactor/project-structure`  
+**Last Updated:** December 10, 2026
+
+## 1. Project Structure
+
+The project was reorganized into three primary application directories:
+
+```text
+IS-Project/
+├── frontend/
+├── backend/
+├── database/
+├── .vscode/
+├── .gitignore
+└── CHANGELOG.md
+```
+
+The application now uses package-based imports, separating user interface components, business logic, and database operations.
+
+The application can be started from the project root using:
+
+```bash
+python -m frontend.a_loginpage
+```
+
+## 2. Authentication and Account Management
+
+**Files:** `backend/m_authentication.py`, `frontend/a_loginpage.py`, `frontend/n_manage_accounts.py`
+
+Implemented and tested core authentication functionality:
+
+- User authentication against database-stored password hashes.
+- Login input validation and error messages.
+- Failed login attempt tracking.
+- Account lockout after three unsuccessful attempts.
+- Resetting failed attempt counters after successful login.
+- Administrative account unlocking.
+- Retrieval of employee accounts for the Manage Accounts interface.
+
+**Known limitation:** Some administrative operations rely on the username supplied by the frontend rather than independently verified authorization.
+
+## 3. Database Layer
+
+**Files:** `database/database.py`, `database/init_db.py`
+
+Established shared SQLite database functionality:
+
+- `get_connection()` — manages database connections and transactions.
+- `fetch_one()` — retrieves a single record.
+- `fetch_all()` — retrieves multiple records.
+- `execute()` — runs database modification statements.
+- `utc_now()` — generates standardized UTC timestamps.
+
+The active SQLite database is located at:
+
+`database/security_system.db`
+
+Relevant tables include:
+
+- `users`
+- `incidents`
+- `incident_history`
+- `incident_comments`
+- `login_attempts`
+- `password_requests`
+- `recovery_codes`
+- `security_audit_log`
+
+The database file is excluded from Git tracking.
+
+## 4. Incident Creation
+
+**Files:** `backend/o_incident_management.py`, `frontend/d_newincident.py`
+
+Integrated the New Incident form with the SQLite database.
+
+The incident creation workflow:
+
+1. An employee selects an attack type.
+2. The employee specifies an impact level and description.
+3. The frontend invokes `create_incident()`.
+4. The backend validates the submitted values and employee account.
+5. A new incident record is inserted into SQLite.
+6. A success or error message is displayed.
+
+New incidents are initially assigned:
+
+- Status: `Pending`
+- Source: `Employee`
+- Priority: equal to the selected impact level.
+
+## 5. Employee Incident Reports
+
+**Files:** `backend/o_incident_management.py`, `frontend/e_myreports.py`
+
+Replaced sample incident data with records retrieved through `get_my_incidents()`.
+
+The My Reports interface supports:
+
+- Retrieval of incidents associated with the selected employee username.
+- Incident ID, attack type, priority, status, and creation date.
+- Searching and filtering displayed incidents.
+- Displaying records in descending creation order.
+
+## 6. Administrative Incident Management
+
+**Files:** `backend/o_incident_management.py`, `frontend/h_allincidents.py`
+
+Integrated the All Incidents interface with `get_all_incidents()`.
+
+Administrators can view incident records, including:
+
+- Incident ID
+- Reporting employee
+- Attack type
+- Priority
+- Status
+- Creation date
+
+Search and filtering functionality was retained.
+
+### Incident Status Updates
+
+Implemented `update_incident_status()` to manage the supported workflow:
+
+`Pending → In Progress → Resolved`
+
+The backend validates the transition and records changes in `incident_history`.
+
+Incident status updates and history inserts use a shared database transaction to maintain consistency.
+
+The separate Incident Timeline interface was removed from scope, while historical database records remain available.
+
+## 7. Monthly Security Report
+
+**Files:** `backend/o_incident_management.py`, `frontend/i_monthlyreport.py`
+
+### Backend
+
+Implemented `get_monthly_report(year, month)`.
+
+The function validates the selected year and month and uses SQL aggregation to retrieve:
+
+- Total incidents created during the selected month.
+- Pending incidents.
+- In Progress incidents.
+- Resolved incidents.
+- Incident counts grouped by attack type.
+- Incident counts grouped by priority.
+
+Report filtering is based on incident creation timestamps stored in UTC.
+
+### Frontend Integration
+
+Replaced the previous sample-data-based report implementation with live database results.
+
+Added `load_monthly_report()` to:
+
+1. Read the selected month and year.
+2. Convert the month name to a numeric value.
+3. Call the backend reporting function.
+4. Return the resulting report dictionary.
+
+The report display is divided into three update functions:
+
+- `update_statistics(report)`
+- `update_attack_analysis(report)`
+- `update_recommendations(report)`
+
+A shared `refresh_report()` function retrieves the report and updates all three sections.
+
+Month and year filters now trigger the shared refresh operation.
+
+Removed outdated callback invocations that did not pass the required `report` argument, resolving runtime `TypeError` exceptions.
+
+### Decision Support Recommendations
+
+Retained rule-based DSS recommendations to identify:
+
+- Unresolved high-priority incidents, when the corresponding aggregate is provided.
+- Pending incidents requiring follow-up.
+- Recurring attack types within the selected month.
+
+The recommendation system uses predefined rules rather than an AI or machine learning model.
+
+### Integration Testing
+
+The reporting backend previously returned four incidents for December 2026. The frontend integration was subsequently corrected and the report values appeared successfully.
+
+The tested reporting workflow demonstrates data retrieval and presentation from SQLite instead of static sample records.
+
+## 8. Security and Repository Management
+
+**Files:** `.gitignore`, `.vscode/launch.json`
+
+Configured repository exclusions for:
+
+- Python cache files.
+- Local virtual environments.
+- Environment configuration files.
+- SQLite database files.
+- Private key files.
+- `backend/add_users.py`, which contains local test-account setup data.
+
+Configured VS Code to launch the application through its Python module entry point.
+
+## 9. Remaining Work
+
+The following components require completion, review, or end-to-end verification:
+
+- Employee password change requests.
+- Administrative approval or rejection of password requests.
+- Password recovery code generation and validation.
+- Admin comments on incident reports.
+- Security audit log coverage.
+- Authorization checks for sensitive backend operations.
+- Automated tests and edge-case validation.
+- Final full-application integration testing.
+
+Some corresponding source files and database tables already exist; their presence does not establish that the entire workflow has been verified.
+
+## 10. Known Limitations
+
+- Authorization is not consistently enforced through a server-side session or trusted identity mechanism.
+- The monthly report categorizes incidents created during a month by their current status.
+- The year selector currently contains a fixed list of supported years.
+- Monthly DSS recommendations depend on predefined thresholds.
+- Some screens may still reference sample reports pending full integration verification.
+- Automated testing coverage remains limited.
+
+## 11. Verification Commands
+
+Run the following commands from the project root:
+
+```bash
+python -m py_compile frontend/i_monthlyreport.py backend/o_incident_management.py
+python -m frontend.a_loginpage
+```
+
+Verify that the Monthly Report responds to month and year changes, and that the statistics, attack analysis, and DSS recommendations are updated together.
+
+## 12. GitHub Update
+
+Before committing, review the repository state and confirm that sensitive or generated files are not tracked:
+
+```bash
+git status
+git branch --show-current
+git ls-files database/security_system.db backend/add_users.py
+```
+
+Stage the intended project changes, review the staged diff, then commit and push to the working branch:
+
+```bash
+git add -A
+git diff --cached --stat
+git diff --cached --check
+git commit -m "Document and integrate CyberGuard backend features"
+git push -u origin refactor/project-structure
+```
+
+**Note:** The changelog documents implementation progress and known limitations; it does not claim that a full security audit or comprehensive automated test suite has been completed.
