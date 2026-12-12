@@ -102,7 +102,12 @@ def create_admin_password_requests(win, username="user", role="Admin",
                 ).pack(side="left", padx=5)
 
 
-    def change_request(request_id, status):        # to change the status of a password request and show appropriate messages based on the result
+    def change_request(request_id, status):
+        print(
+            f"[DEBUG] Button clicked: "
+            f"request_id={request_id}, status={status}"
+        )
+
         if role != "Admin":
             messagebox.showerror(
                 "Access Denied",
@@ -110,11 +115,25 @@ def create_admin_password_requests(win, username="user", role="Admin",
             )
             return
 
-        result = update_request_status(
-            request_id,
-            status,
-            admin_username=username
-        )
+        try:
+            result = update_request_status(
+                request_id,
+                status,
+                admin_username=username
+            )
+
+            print(f"[DEBUG] Backend success: {bool(result)}")
+
+        except Exception as error:
+            print(
+                f"[ERROR] {type(error).__name__}: {error}"
+            )
+
+            messagebox.showerror(
+                "Approval Error",
+                "Unable to process the request. Check the terminal."
+            )
+            return
 
         if not result:
             messagebox.showerror(
@@ -134,7 +153,7 @@ def create_admin_password_requests(win, username="user", role="Admin",
         elif status == "Rejected":
             messagebox.showinfo(
                 "Request Rejected",
-                "The password change request has been rejected."
+                "The password recovery request has been rejected."
             )
 
         refresh_requests()  # Refresh the list of requests after a change

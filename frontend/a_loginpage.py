@@ -484,7 +484,7 @@ def create_login_window(win):
         login_card,
         height=30,
         width=200,
-        text="Sign In",
+        text="Log in",
         fg_color=BUTTON,
         border_color=TEXT,
         border_width=1,
