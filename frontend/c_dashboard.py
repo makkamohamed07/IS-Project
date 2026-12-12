@@ -1,4 +1,4 @@
-from frontend.sample_reports import dashboard_reports
+from backend.o_incident_management import get_my_incidents
 import customtkinter as ctk
 from tkinter import messagebox
 from PIL import Image,ImageTk,ImageOps
@@ -23,25 +23,39 @@ def create_dashboard(win,username="user",role="role",on_navigate=None, on_logout
     #submessage:
     welcom=ctk.CTkLabel(content,text=f"Welcom {username}",font=("Segoe UI",16),text_color=MUTED)
     welcom.pack(anchor="w",padx=10,pady=(5,20))
-    reports = dashboard_reports.copy()
+    reports = get_my_incidents(username)
 
     #Cards:
     def get_dashboard_data(reports):
-        total=len(reports)
-        high_count=0
-        pending_count=0
-        resolved_count=0
-        inProgress_count=0
-        for report in reports:
-            if report[2]=="High":
-                high_count+=1
-            if report[3]=="Pending":
-                pending_count+=1
-            if report[3]=="In Progress":
-                inProgress_count+=1
-            if report[3]=="Resolved":
-                resolved_count+=1
-        return total,high_count,pending_count,inProgress_count,resolved_count
+        total = len(reports)
+
+        high_count = sum(
+            1 for report in reports
+            if report["priority"] == "High"
+        )
+
+        pending_count = sum(
+            1 for report in reports
+            if report["status"] == "Pending"
+        )
+
+        inProgress_count = sum(
+            1 for report in reports
+            if report["status"] == "In Progress"
+        )
+
+        resolved_count = sum(
+            1 for report in reports
+            if report["status"] == "Resolved"
+        )
+
+        return (
+            total,
+            high_count,
+            pending_count,
+            inProgress_count,
+            resolved_count
+        )
     
     total,high_count,pending_count,inProgress_count,resolved_count=get_dashboard_data(reports)
 
@@ -50,7 +64,7 @@ def create_dashboard(win,username="user",role="role",on_navigate=None, on_logout
     pending=ctk.CTkImage(dark_image=Image.open(assetspath("pending.png")),size=(35,35))
     inprog=ctk.CTkImage(dark_image=Image.open(assetspath("in_progress.png")),size=(35,35))
     resolved=ctk.CTkImage(dark_image=Image.open(assetspath("resolved.png")),size=(35,35))
-    cards=[("My Reports",str(total),WHITE,None),("Pending",str(pending_count),WHITE,pending),("In Progress",str(inProgress_count),WHITE,inprog),("Resolved",str(inProgress_count),WHITE,resolved)]
+    cards=[("My Reports",str(total),WHITE,None),("Pending",str(pending_count),WHITE,pending),("In Progress",str(inProgress_count),WHITE,inprog),("Resolved",str(resolved_count),WHITE,resolved)]
     for text,number,color,image in cards:
         card=ctk.CTkFrame(cards_frame,fg_color=CARD,corner_radius=10,border_width=2,border_color=BORDER)
         card.pack(side="left",fill="both",expand=True,padx=10)
@@ -87,18 +101,84 @@ def create_dashboard(win,username="user",role="role",on_navigate=None, on_logout
         header_frame.grid_columnconfigure(i,weight=weights[i],uniform="table_columns")
         ctk.CTkLabel(header_frame,text=heading,text_color=WHITE,font=("Segoe UI",15,"bold"),anchor="w").grid(row=0,column=i)
  
+    rows_frame = ctk.CTkScrollableFrame(
+        table_frame,
+        fg_color="transparent"
+    )
+    rows_frame.pack(fill="both", expand=True, padx=5, pady=5)
+
+    recent_reports = reports
     
-    for report in reports:
-        row_frame=ctk.CTkFrame(table_frame,fg_color=CARD,corner_radius=10)
-        row_frame.pack(fill="x",expand=True,padx=5,pady=5) 
-        for i,value in enumerate(report):
-            row_frame.grid_columnconfigure(i,weight=weights[i],uniform="table_columns")
-            if i==2:
-                ctk.CTkLabel(row_frame,text=value,text_color=WHITE,font=("Segoe UI",20),fg_color=PRIORITY_COLORS[value],width=40,height=20,corner_radius=10,anchor="w").grid(row=0,column=i,padx=5,pady=5)
-            elif i==3:
-                ctk.CTkLabel(row_frame,text=value,text_color=WHITE,font=("Segoe UI",20),fg_color=STATUS_COLORS[value],width=40,height=20,corner_radius=10,anchor="w").grid(row=0,column=i,padx=5,pady=5)
+    if not recent_reports:
+        ctk.CTkLabel(
+            table_frame,
+            text="No incidents reported yet.",
+            text_color=MUTED,
+            font=("Segoe UI", 15)
+        ).pack(pady=30)
+
+    for report in recent_reports:
+        row_frame = ctk.CTkFrame(
+            rows_frame,
+            fg_color=CARD,
+            corner_radius=10
+        )
+        row_frame.pack(
+            fill="x",
+            expand=True,
+            padx=5,
+            pady=5
+        )
+
+        row_values = [
+            f"#{report['incident_id']}",
+            report["attack_type"],
+            report["priority"],
+            report["status"],
+            report["created_at"][:10]
+        ]
+
+        for i, value in enumerate(row_values):
+            row_frame.grid_columnconfigure(
+                i,
+                weight=weights[i],
+                uniform="table_columns"
+            )
+
+            if i == 2:
+                ctk.CTkLabel(
+                    row_frame,
+                    text=value,
+                    text_color=WHITE,
+                    font=("Segoe UI", 20),
+                    fg_color=PRIORITY_COLORS.get(value, CARD),
+                    width=40,
+                    height=20,
+                    corner_radius=10,
+                    anchor="w"
+                ).grid(row=0, column=i, padx=5, pady=5)
+
+            elif i == 3:
+                ctk.CTkLabel(
+                    row_frame,
+                    text=value,
+                    text_color=WHITE,
+                    font=("Segoe UI", 20),
+                    fg_color=STATUS_COLORS.get(value, CARD),
+                    width=40,
+                    height=20,
+                    corner_radius=10,
+                    anchor="w"
+                ).grid(row=0, column=i, padx=5, pady=5)
+
             else:
-                ctk.CTkLabel(row_frame,text=value,text_color=WHITE,font=("Segoe UI",20),anchor="w").grid(row=0,column=i,padx=5,pady=5)
+                ctk.CTkLabel(
+                    row_frame,
+                    text=value,
+                    text_color=WHITE,
+                    font=("Segoe UI", 20),
+                    anchor="w"
+                ).grid(row=0, column=i, padx=5, pady=5)
     
 # Main Window
 

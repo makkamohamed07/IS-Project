@@ -1,5 +1,3 @@
-
-
 import customtkinter as ctk
 from tkinter import messagebox
 
@@ -7,7 +5,7 @@ from frontend.b_mainlayout import *
 from backend.o_incident_management import (
     get_all_incidents,
     update_incident_status,
-    get_monthly_report
+    add_incident_comment
 )
 
 
@@ -146,7 +144,101 @@ def create_allincidents(win, username="user", role="Admin",
         refresh_incidents()      # Refresh the incidents list after status change
 
   
-  
+    def open_comment_window(incident):
+        if role != "Admin":
+            messagebox.showerror(
+                "Access Denied",
+                "Only administrators can add comments."
+            )
+            return
+
+        comment_window = ctk.CTkToplevel(win)
+        comment_window.title(
+            f"Add Comment - Incident #{incident['incident_id']}"
+        )
+        comment_window.geometry("500x400")
+        comment_window.resizable(False, False)
+        comment_window.configure(fg_color=BG)
+
+        comment_window.transient(win)
+        comment_window.grab_set()
+
+        ctk.CTkLabel(
+            comment_window,
+            text=f"Incident #{incident['incident_id']}",
+            font=("Segoe UI", 22, "bold"),
+            text_color=WHITE
+        ).pack(pady=(25, 10))
+
+        ctk.CTkLabel(
+            comment_window,
+            text="Write a comment for this incident:",
+            font=("Segoe UI", 14),
+            text_color=MUTED
+        ).pack(pady=(0, 15))
+
+        comment_entry = ctk.CTkTextbox(
+            comment_window,
+            width=420,
+            height=160,
+            fg_color=CARD,
+            text_color=TEXT,
+            border_color=BORDER,
+            border_width=1
+        )
+        comment_entry.pack(pady=10)
+
+        def save_comment():
+            comment_text = comment_entry.get(
+                "1.0", "end-1c"
+            ).strip()
+
+            if not comment_text:
+                messagebox.showwarning(
+                    "Empty Comment",
+                    "Please enter a comment.",
+                    parent=comment_window
+                )
+                return
+
+            try:
+                success, message = add_incident_comment(
+                    username,
+                    incident["incident_id"],
+                    comment_text
+                )
+
+                if success:
+                    messagebox.showinfo(
+                        "Success",
+                        message,
+                        parent=comment_window
+                    )
+                    comment_window.destroy()
+                else:
+                    messagebox.showerror(
+                        "Error",
+                        message,
+                        parent=comment_window
+                    )
+
+            except Exception as error:
+                print(f"Comment error: {error}")
+                messagebox.showerror(
+                    "Error",
+                    "Unable to save comment.",
+                    parent=comment_window
+                )
+
+        ctk.CTkButton(
+            comment_window,
+            text="Save Comment",
+            width=200,
+            height=40,
+            fg_color=BUTTON,
+            command=save_comment
+        ).pack(pady=15)
+
     def display_incidents(search_text=""):
         for widget in rows_frame.winfo_children():
             widget.destroy()
@@ -230,7 +322,17 @@ def create_allincidents(win, username="user", role="Admin",
             
             status_menu.set(incident["status"])
             status_menu.pack(side="left", padx=5)
+            comment_button = ctk.CTkButton(
+                row,
+                text="Add Comment",
+                width=110,
+                height=30,
+                font=("Segoe UI", 11),
+                fg_color=PRIMARY,
+                command=lambda inc=incident: open_comment_window(inc)
+            )
 
+            comment_button.pack(side="left", padx=5)
     search_entry.bind(
         "<KeyRelease>",
         lambda event: display_incidents(search_entry.get())

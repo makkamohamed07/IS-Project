@@ -4,7 +4,7 @@ from tkinter import messagebox
 from PIL import Image,ImageTk,ImageOps
 import os
 from frontend.b_mainlayout import *
-from backend.k_password_requests import submit_password_request
+from backend.m_authentication import change_password
 
 def create_password(win, username="user", role="role", on_navigate=None, on_logout=None):
     win.title("Password")
@@ -64,25 +64,76 @@ def create_password(win, username="user", role="role", on_navigate=None, on_logo
     button_frame.pack_propagate(False)
 
    
-    def request_password_change():
-        if role != "Employee":
-            messagebox.showerror(
-                "Access Denied",
-                "Only employees can submit password change requests."
+    def update_password():
+        current_password = current_entry.get()
+        new_password = new_entry.get()
+        confirm_password = confirm_entry.get()
+
+        if not current_password or not new_password or not confirm_password:
+            messagebox.showwarning(
+                "Missing Fields",
+                "Please fill in all password fields."
             )
             return
 
-        success = submit_password_request(username)
+        if new_password != confirm_password:
+            messagebox.showerror(
+                "Password Mismatch",
+                "New password and confirmation do not match."
+            )
+            return
+
+        if new_password == current_password:
+            messagebox.showwarning(
+                "Invalid Password",
+                "New password must be different from your current password."
+            )
+            return
+
+        import re
+
+        if (
+            len(new_password) < 8
+            or not re.search(r"[A-Z]", new_password)
+            or not re.search(r"[a-z]", new_password)
+            or not re.search(r"[0-9]", new_password)
+            or not re.search(r"[^A-Za-z0-9]", new_password)
+        ):
+            messagebox.showwarning(
+                "Weak Password",
+                "Password must contain at least 8 characters, "
+                "one uppercase letter, one lowercase letter, "
+                "one number and one special character."
+            )
+            return
+
+        try:
+            success, message = change_password(
+                username,
+                current_password,
+                new_password
+            )
+        except Exception:
+            messagebox.showerror(
+                "Error",
+                "Unable to change password."
+            )
+            return
 
         if success:
             messagebox.showinfo(
-                "Request Submitted",
-                "Your password change request has been sent to the Admin for approval."
+                "Success",
+                "Password changed successfully."
             )
+
+            current_entry.delete(0, "end")
+            new_entry.delete(0, "end")
+            confirm_entry.delete(0, "end")
+
         else:
-            messagebox.showwarning(
-                "Pending Request",
-                "You already have a pending password change request."
+            messagebox.showerror(
+                "Password Change Failed",
+                message
             )
 
 
@@ -94,13 +145,13 @@ def create_password(win, username="user", role="role", on_navigate=None, on_logo
         button_frame,
         width=300,
         height=40,
-        text="Request Password Change",
+        text="Change Password",
         text_color=WHITE,
         font=("Segoe UI", 18, "bold"),
         fg_color=BUTTON,
         border_color=TEXT,
         border_width=1,
-        command=request_password_change
+        command=update_password
     )
     update_password_button.place(relx=0.09, rely=0.2)
     
