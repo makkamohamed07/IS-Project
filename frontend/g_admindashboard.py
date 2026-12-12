@@ -1,4 +1,4 @@
-from frontend.sample_reports import admin_reports
+from backend.o_incident_management import get_all_incidents
 import tkinter as tk
 import customtkinter as ctk
 from tkinter import messagebox
@@ -22,23 +22,39 @@ def create_admindashboard(win,username="user",role="Admin",on_navigate=None, on_
     welcom=ctk.CTkLabel(content,text=f"Welcome {username}",font=("Segoe UI",16),text_color=MUTED)
     welcom.pack(anchor="w",padx=10,pady=(5,20))
 
-    recent_reports = admin_reports.copy()
-    #Cards:
+    reports = get_all_incidents()    #Cards:
     def get_dashboard_data(reports):
-        total=len(reports)
-        high_count=0
-        pending_count=0
-        resolved_count=0
-        for report in reports:
-            if report[2]=="High":
-                high_count+=1
-            if report[3]=="Pending":
-                pending_count+=1
-            if report[3]=="Resolved":
-                resolved_count+=1
-        return total,high_count,pending_count,resolved_count
+        total = len(reports)
+
+        high_count = sum(
+            1 for report in reports
+            if report["priority"] == "High"
+        )
+
+        pending_count = sum(
+            1 for report in reports
+            if report["status"] == "Pending"
+        )
+
+        in_progress_count = sum(
+            1 for report in reports
+            if report["status"] == "In Progress"
+        )
+
+        resolved_count = sum(
+            1 for report in reports
+            if report["status"] == "Resolved"
+        )
+
+        return (
+            total,
+            high_count,
+            pending_count,
+            in_progress_count,
+            resolved_count
+        )
     
-    total,high_count,pending_count,resolved_count=get_dashboard_data(recent_reports)
+    total,high_count,pending_count,in_progress_count,resolved_count=get_dashboard_data(reports)
 
     cards_frame=ctk.CTkFrame(content,fg_color="transparent")
     cards_frame.pack(fill="x",pady=10)
@@ -61,7 +77,7 @@ def create_admindashboard(win,username="user",role="Admin",on_navigate=None, on_
     #Recent Incidents:
     incidents=ctk.CTkFrame(bottom_frame,fg_color="transparent")
     incidents.pack(side="left",fill="both",expand=True,padx=(0,10))
-    table_name=ctk.CTkLabel(incidents,text="Recent Incidents",font=("Segoe UI",20,"bold"),text_color=WHITE)
+    table_name=ctk.CTkLabel(incidents,text="All Incidents",font=("Segoe UI",20,"bold"),text_color=WHITE)
     table_name.pack(anchor="w",padx=5,pady=5)
     recentIncidents_table=ctk.CTkFrame(incidents,fg_color="transparent",border_color=BORDER,border_width=2,corner_radius=10)
     recentIncidents_table.pack(fill="both",expand=True,padx=5,pady=5)
@@ -75,17 +91,88 @@ def create_admindashboard(win,username="user",role="Admin",on_navigate=None, on_
         ctk.CTkLabel(table_header,text=heading,text_color=WHITE,font=("Segoe UI",15,"bold"),anchor="w").grid(row=0,column=i)
     rows_container=ctk.CTkScrollableFrame(recentIncidents_table,fg_color="transparent")
     rows_container.pack(fill="both",expand=True,padx=2,pady=2)
+    recent_reports = sorted(
+        reports,
+        key=lambda report: (
+            report["created_at"],
+            report["incident_id"]
+        ),
+        reverse=True
+    )
+
+    if not recent_reports:
+        ctk.CTkLabel(
+            rows_container,
+            text="No incidents reported yet.",
+            font=("Segoe UI", 15),
+            text_color=MUTED
+        ).pack(pady=30)
+
     for report in recent_reports:
-        row_frame=ctk.CTkFrame(rows_container,fg_color=CARD,corner_radius=10)
-        row_frame.pack(fill="x",expand=True,padx=5,pady=5)
-        for i , value in enumerate(report):
-            row_frame.grid_columnconfigure(i,weight=weights[i],uniform="table_columns")
-            if i==2:
-                ctk.CTkLabel(row_frame,text=value,text_color=WHITE,font=("Segoe UI",17),fg_color=PRIORITY_COLORS[value],width=40,height=20,corner_radius=10,anchor="w").grid(row=0,column=i,padx=5,pady=5)
-            elif i==3:
-                ctk.CTkLabel(row_frame,text=value,text_color=WHITE,font=("Segoe UI",17),fg_color=STATUS_COLORS[value],width=40,height=20,corner_radius=10,anchor="w").grid(row=0,column=i,padx=5,pady=5)
+        row_frame = ctk.CTkFrame(
+            rows_container,
+            fg_color=CARD,
+            corner_radius=10
+        )
+
+        row_frame.pack(
+            fill="x",
+            expand=True,
+            padx=5,
+            pady=5
+        )
+
+        row_values = [
+            f"#{report['incident_id']}",
+            report["attack_type"],
+            report["priority"],
+            report["status"],
+            report["employee"],
+            report["created_at"][:10]
+        ]
+
+        for i, value in enumerate(row_values):
+            row_frame.grid_columnconfigure(
+                i,
+                weight=weights[i],
+                uniform="table_columns"
+            )
+
+            if i == 2:
+                ctk.CTkLabel(
+                    row_frame,
+                    text=str(value),
+                    text_color=WHITE,
+                    font=("Segoe UI", 17),
+                    fg_color=PRIORITY_COLORS.get(value, CARD),
+                    width=40,
+                    height=20,
+                    corner_radius=10,
+                    anchor="w"
+                ).grid(row=0, column=i, padx=5, pady=5)
+
+            elif i == 3:
+                ctk.CTkLabel(
+                    row_frame,
+                    text=str(value),
+                    text_color=WHITE,
+                    font=("Segoe UI", 17),
+                    fg_color=STATUS_COLORS.get(value, CARD),
+                    width=40,
+                    height=20,
+                    corner_radius=10,
+                    anchor="w"
+                ).grid(row=0, column=i, padx=5, pady=5)
+
             else:
-                ctk.CTkLabel(row_frame,text=value,text_color=WHITE,font=("Segoe UI",17),corner_radius=10,anchor="w").grid(row=0,column=i,padx=5,pady=5)
+                ctk.CTkLabel(
+                    row_frame,
+                    text=str(value),
+                    text_color=WHITE,
+                    font=("Segoe UI", 17),
+                    corner_radius=10,
+                    anchor="w"
+                ).grid(row=0, column=i, padx=5, pady=5)
     #Recommendations:
     bulb_icon=ctk.CTkImage(dark_image=Image.open(assetspath("idea_bulb.png")),light_image=Image.open(assetspath("idea_bulb.png")),size=(30,30))
     lock_icon=ctk.CTkImage(dark_image=Image.open(assetspath("lock.png")),light_image=Image.open(assetspath("lock.png")),size=(30,30))
@@ -102,14 +189,50 @@ def create_admindashboard(win,username="user",role="Admin",on_navigate=None, on_
     recommendation_lable.pack(anchor="w",padx=(5),pady=10)
    
     def get_recommendations(reports):
-        total,high_count,pending_count,resolved_count=get_dashboard_data(reports)
-        recommendations=[]
-        if high_count>0:
-            recommendations.append((bulb_icon,f"Review {high_count} high-priority incidents first."))
-        if pending_count>0:
-            recommendations.append((shield_icon,f"Investigate pending incidents ({pending_count})."))
-        return recommendations
-    recommendations_data=get_recommendations(recent_reports)
+        recommendations_data = []
+
+        high_unresolved = sum(
+            1 for report in reports
+            if report["priority"] == "High"
+            and report["status"] != "Resolved"
+        )
+
+        pending_count = sum(
+            1 for report in reports
+            if report["status"] == "Pending"
+        )
+
+        in_progress_count = sum(
+            1 for report in reports
+            if report["status"] == "In Progress"
+        )
+
+        if high_unresolved > 0:
+            recommendations_data.append((
+                bulb_icon,
+                f"Prioritize {high_unresolved} unresolved high-priority incidents."
+            ))
+
+        if pending_count > 0:
+            recommendations_data.append((
+                shield_icon,
+                f"Investigate {pending_count} pending incidents."
+            ))
+
+        if in_progress_count > 0:
+            recommendations_data.append((
+                lock_icon,
+                f"Follow up on {in_progress_count} incidents in progress."
+            ))
+
+        if not recommendations_data:
+            recommendations_data.append((
+                shield_icon,
+                "No unresolved incidents require immediate action."
+            ))
+
+        return recommendations_data[:3]
+    recommendations_data = get_recommendations(reports)
     for icon,recommendation in recommendations_data:
         recommendation_row=ctk.CTkFrame(recommendations,fg_color="transparent")
         recommendation_row.pack(fill="x",padx=10,pady=10)

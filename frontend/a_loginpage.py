@@ -12,9 +12,12 @@ from frontend.g_admindashboard import create_admindashboard
 from frontend.h_allincidents import create_allincidents
 from frontend.i_monthlyreport import create_monthlyreport
 from frontend.l_admin_password_requests import create_admin_password_requests
-from backend.k_password_requests import submit_password_request
-from backend.k_password_requests import get_password_requests
-from backend.k_password_requests import verify_recovery_code
+from backend.k_password_requests import (
+    submit_password_request,
+    get_password_requests,
+    verify_recovery_code,
+    reset_password
+)
 from backend.m_authentication import authenticate_user
 from frontend.n_manage_accounts import create_manage_accounts
 
@@ -44,11 +47,11 @@ def logout(win):
 def open_recovery_page(win):
     recovery_window = ctk.CTkToplevel(win)
     recovery_window.title("CyberGuard - Password Recovery")
-    recovery_window.geometry("500x530")
+    recovery_window.geometry("500x650")
     recovery_window.resizable(False, False)
     recovery_window.configure(fg_color=BG_COLOR)
 
-   
+
     ctk.CTkLabel(
         recovery_window,
         text="Password Recovery",
@@ -63,7 +66,7 @@ def open_recovery_page(win):
         text_color=SECONDARY_TEXT
     ).pack(pady=(0, 20))
 
-    
+
     tabs = ctk.CTkTabview(
         recovery_window,
         width=420,
@@ -90,7 +93,7 @@ def open_recovery_page(win):
     )
     request_username.pack(pady=(15, 10))
 
-    
+
     def send_recovery_request():
         username = request_username.get().strip()
 
@@ -102,32 +105,27 @@ def open_recovery_page(win):
             )
             return
 
-        if username != "mohamed":
-            messagebox.showinfo(
-                "Request Received",
-                "If this account exists, the request will be reviewed.",
+        try:
+            submit_password_request(
+                username,
+                request_type="Reset"
+            )
+        except Exception as error:
+            print(f"Recovery request error: {error}")
+
+            messagebox.showerror(
+                "Error",
+                "Unable to process your request.",
                 parent=recovery_window
             )
             return
 
-        success = submit_password_request(username)
-
-        print("Request submitted:", success)
-        print("Current requests:", get_password_requests())
-
-        if success:
-            messagebox.showinfo(
-                "Request Submitted",
-                "Your request has been sent to the Admin.",
-                parent=recovery_window
-            )
-        else:
-            messagebox.showinfo(
-                "Request Status",
-                "You already have an active recovery request.",
-                parent=recovery_window
-            )
-
+        messagebox.showinfo(
+            "Request Received",
+            "If this account exists, your recovery request "
+            "will be reviewed by the administrator.",
+            parent=recovery_window
+        )
     ctk.CTkButton(
         request_tab,
         text="Submit Request",
@@ -156,7 +154,25 @@ def open_recovery_page(win):
         border_color=BORDER_COLOR
     )
     recovery_code.pack(pady=8)
+    new_password_entry = ctk.CTkEntry(
+        code_tab,
+        width=320,
+        height=40,
+        placeholder_text="New Password",
+        show="•",
+        fg_color=ENTRY_COLOR,
+        border_color=BORDER_COLOR
+    )
 
+    confirm_password_entry = ctk.CTkEntry(
+        code_tab,
+        width=320,
+        height=40,
+        placeholder_text="Confirm New Password",
+        show="•",
+        fg_color=ENTRY_COLOR,
+        border_color=BORDER_COLOR
+    )
 
     def check_recovery_code():
         username = code_username.get().strip()
@@ -178,16 +194,86 @@ def open_recovery_page(win):
             )
             return
 
-        if verify_recovery_code(username, code):
-            messagebox.showinfo(
-                "Verification Successful",
-                "Your recovery code has been verified.",
+        try:
+            verified = verify_recovery_code(username, code)
+        except Exception:
+            messagebox.showerror(
+                "Error",
+                "Unable to verify recovery code.",
                 parent=recovery_window
             )
+            return
+
+        if verified:
+            messagebox.showinfo(
+                "Verification Successful",
+                "Enter your new password.",
+                parent=recovery_window
+            )
+
+            code_username.configure(state="disabled")
+            recovery_code.configure(state="disabled")
+            verify_button.configure(state="disabled")
+
+            new_password_entry.pack(pady=8)
+            confirm_password_entry.pack(pady=8)
+            reset_button.pack(pady=10)
+
         else:
             messagebox.showerror(
                 "Verification Failed",
                 "Invalid, expired, or locked recovery code.",
+                parent=recovery_window
+            )
+    def complete_password_reset():
+        username = code_username.get().strip()
+        code = recovery_code.get().strip()
+        new_password = new_password_entry.get()
+        confirm_password = confirm_password_entry.get()
+
+        if not new_password or not confirm_password:
+            messagebox.showwarning(
+                "Missing Fields",
+                "Please enter and confirm your new password.",
+                parent=recovery_window
+            )
+            return
+
+        if new_password != confirm_password:
+            messagebox.showerror(
+                "Password Mismatch",
+                "The passwords do not match.",
+                parent=recovery_window
+            )
+            return
+
+        try:
+            success, message = reset_password(
+                username,
+                code,
+                new_password
+            )
+        except Exception:
+            messagebox.showerror(
+                "Error",
+                "Unable to reset your password.",
+                parent=recovery_window
+            )
+            return
+
+        if success:
+            messagebox.showinfo(
+                "Password Reset Successful",
+                "You can now log in using your new password.",
+                parent=recovery_window
+            )
+
+            recovery_window.destroy()
+
+        else:
+            messagebox.showerror(
+                "Password Reset Failed",
+                message,
                 parent=recovery_window
             )
 
@@ -200,7 +286,14 @@ def open_recovery_page(win):
         command=check_recovery_code
     )
     verify_button.pack(pady=15)
-
+    reset_button = ctk.CTkButton(
+        code_tab,
+        text="Reset Password",
+        width=200,
+        height=40,
+        fg_color=BLUE,
+        command=complete_password_reset
+    )
     ctk.CTkButton(
         recovery_window,
         text="Cancel",
@@ -212,7 +305,7 @@ def open_recovery_page(win):
     ).pack(pady=10)
 
 
-    
+
 
 
 def navigate(win, page,username,role):
@@ -228,8 +321,8 @@ def navigate(win, page,username,role):
         create_newincident(win,username=username,role=role,on_navigate=lambda selected: navigate(win, selected,username,role),on_logout=lambda: logout(win))
     elif page == "My Reports":
        create_my_reports(win,username=username,role=role,on_navigate=lambda selected: navigate(win, selected,username,role),on_logout=lambda: logout(win))
-    
-    
+
+
     elif page == "Password Requests" and role == "Admin":
         create_admin_password_requests(
             win,
@@ -239,7 +332,7 @@ def navigate(win, page,username,role):
             on_logout=lambda: logout(win)
         )
 
-    
+
     elif page == "Password":
         create_password(win,username=username,role=role,on_navigate=lambda selected: navigate(win, selected,username,role),on_logout=lambda: logout(win))
     elif page == "All Incidents" and role == "Admin":
@@ -249,7 +342,7 @@ def navigate(win, page,username,role):
             role=role,
             on_navigate=lambda selected: navigate(win, selected, username, role),
             on_logout=lambda: logout(win)
-        ) 
+        )
     elif page == "Monthly Report" and role == "Admin":
         create_monthlyreport(
             win,
@@ -268,7 +361,7 @@ def navigate(win, page,username,role):
             ),
             on_logout=lambda: logout(win)
         )
-   
+
 #Window:
 
 def centerwindow(win,width,height):
@@ -290,7 +383,7 @@ def create_login_window(win):
     # Background Image
     image_Path = assetspath("Neon Blue Cybersecurity Laptop Background.png")
     background = Image.open(image_Path)
-    
+
     def resize_background(event):
         if event.width <= 1 or event.height <= 1:
             return
@@ -356,15 +449,15 @@ def create_login_window(win):
 )
     forgot_button.place(relx=0.35,rely=0.8)
 
-  
 
- ## function by Mohamed for backend authentication   
+
+ ## function by Mohamed for backend authentication
 
     def login():
         username = username_entry.get().strip()   #| Reading User Input
-        password = password_entry.get()           
+        password = password_entry.get()
 
-        if not username or not password:          #input validation 
+        if not username or not password:          #input validation
             messagebox.showerror(
                 "Login Error",
                 "Please enter your username and password."
@@ -376,7 +469,7 @@ def create_login_window(win):
         except Exception:
             messagebox.showerror(
                 "Login Error",
-                "Unable to complete login. Please try again."      #5 exception handling 
+                "Unable to complete login. Please try again."      #5 exception handling
             )
             return
 
@@ -386,7 +479,7 @@ def create_login_window(win):
 
         navigate(win, "Dashboard", user["username"], user["role"])
 
-   
+
     sign_in_button = ctk.CTkButton(
         login_card,
         height=30,

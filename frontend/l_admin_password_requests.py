@@ -1,4 +1,3 @@
-
 import customtkinter as ctk
 from frontend.b_mainlayout import *
 from backend.k_password_requests import get_password_requests, update_request_status
@@ -102,11 +101,20 @@ def create_admin_password_requests(win, username="user", role="Admin",
                     command=lambda rid=request["id"]: change_request(rid, "Rejected")
                 ).pack(side="left", padx=5)
 
-    def change_request(request_id, status):
+
+    def change_request(request_id, status):        # to change the status of a password request and show appropriate messages based on the result
         if role != "Admin":
+            messagebox.showerror(
+                "Access Denied",
+                "Only administrators can review password requests."
+            )
             return
 
-        result = update_request_status(request_id, status)
+        result = update_request_status(
+            request_id,
+            status,
+            admin_username=username
+        )
 
         if not result:
             messagebox.showerror(
@@ -126,7 +134,9 @@ def create_admin_password_requests(win, username="user", role="Admin",
         elif status == "Rejected":
             messagebox.showinfo(
                 "Request Rejected",
-                "The password recovery request has been rejected."
+                "The password change request has been rejected."
             )
 
-    refresh_requests()
+        refresh_requests()  # Refresh the list of requests after a change
+
+    refresh_requests()    # Refresh the list of requests when the page is first loaded
