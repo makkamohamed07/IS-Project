@@ -528,3 +528,80 @@ git push -u origin refactor/project-structure
 ```
 
 **Note:** The changelog documents implementation progress and known limitations; it does not claim that a full security audit or comprehensive automated test suite has been completed.
+---
+
+# CyberGuard — Final Development Update
+**Date:** December 12, 2026
+**Branch:** refactor/project-structure
+
+> This section supersedes older prototype-status notes above.
+
+## 1. Authentication & Password Management
+- Integrated SQLite-based login and password hashing.
+- Implemented failed-login tracking and account lockout.
+- Added administrator account unlocking.
+- Implemented direct employee password changes.
+- Completed Forgot Password and password recovery.
+- Added administrator approval and rejection of recovery requests.
+- Implemented six-digit, single-use recovery codes with a 10-minute expiration.
+- Fixed an SQL syntax error in the password approval workflow.
+
+## 2. Incident Management
+- Connected incident submission to SQLite.
+- Implemented employee-specific incident retrieval.
+- Added search and status filters.
+- Implemented incident status updates:
+  Pending -> In Progress -> Resolved.
+- Maintained incident history records.
+- Added Admin Comments stored in SQLite.
+- Enabled employees to view comments on their own incidents.
+
+## 3. Dashboard Integration
+- Connected Employee Dashboard to live SQLite data.
+- Connected Admin Dashboard to live SQLite data.
+- Fixed incorrect Resolved statistics.
+- Enabled scrollable incident tables.
+- Updated both dashboards to display all relevant incidents.
+- Connected admin DSS recommendations to real incident data.
+
+## 4. Monthly Security Report & DSS
+- Integrated monthly incident statistics with SQLite.
+- Implemented attack-type and priority analysis.
+- Added month/year selection and empty-month handling.
+- Retained rule-based DSS recommendations.
+
+## 5. Final Functional Testing
+All 24 manual functional tests passed:
+
+- Authentication: 6/6 PASS
+- Incident Management: 6/6 PASS
+- Password Management & Recovery: 7/7 PASS
+- Monthly Security Report & DSS: 5/5 PASS
+
+Total: 24/24 PASS.
+
+Python syntax checks and Git whitespace checks also passed.
+
+## 6. Project Cleanup
+Removed unused files:
+- frontend/sample_reports.py
+- frontend/tempCodeRunnerFile.py
+
+Python cache files were cleaned locally and remain ignored by Git.
+
+The local SQLite database and backend/add_users.py remain excluded from GitHub.
+
+## 7. GitHub
+Application changes were committed and pushed successfully.
+
+Commit: 022539e
+Branch: refactor/project-structure
+
+## 8. Known Limitations
+- Some backend authorization checks still rely on usernames supplied by the frontend.
+- The application currently uses a local SQLite database.
+- Multiple computers cannot automatically synchronize data.
+- DSS recommendations are rule-based, not machine-learning predictions.
+- Automated security and regression testing remain future improvements.
+
+**Project Status:** Functionally complete for the agreed academic scope, manually tested, and uploaded to GitHub. Not certified for production deployment.
