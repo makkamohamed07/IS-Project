@@ -240,7 +240,7 @@ CyberGuard was developed by a team of five students from the Faculty of Computer
 
 | Team Member | Role | Responsibilities |
 |-------------------------------------------|
-| Makka Mohamed Ibrahim | Frontend Developer | GUI Design & Frontend Development |
+| Makka Mohamed Ibraheem | Frontend Developer | GUI Design & Frontend Development |
 | Mohamed Ibrahim Mohamed Tawfik | Frontend Developer | GUI Design & Frontend Development |
 | Mohamed Ahmed Abdel Latif El-Refai | Backend Developer | Backend Development & System Integration |
 | Mohamed Ashraf Ali | Backend Developer | Backend Development & Business Logic |
