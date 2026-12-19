@@ -1,20 +1,20 @@
-import base64
-import hashlib
-import hmac
-import secrets
+import base64            # encoding 
+import hashlib            # hashing algorithms
+import hmac                  # compare the hashes
+import secrets             # responsible for salts
 
 _N, _R, _P = 2 ** 14, 8, 1   # scrypt cost parameters (~16 MB RAM, ~50 ms)
 _SALT_BYTES = 16
-_KEY_BYTES = 32
+_KEY_BYTES = 32    #256 bit 
 MIN_PASSWORD_LENGTH = 8
-HASH_PREFIX = "scrypt$"
+HASH_PREFIX = "scrypt$"     
 
 
-def _b64(data: bytes) -> str:
+def _b64(data: bytes) -> str:     # change the data from byte to string 
     return base64.b64encode(data).decode("ascii")
 
 
-def hash_password(password: str) -> str:
+def hash_password(password: str) -> str: 
     """Return a salted scrypt hash string for the given plaintext password."""
     if not isinstance(password, str) or len(password) < MIN_PASSWORD_LENGTH:
         raise ValueError(f"Password must be at least {MIN_PASSWORD_LENGTH} characters.")

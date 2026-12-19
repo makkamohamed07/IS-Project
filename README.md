@@ -239,12 +239,32 @@ Screenshots of the following interfaces can be added to this section:
 CyberGuard was developed by a team of five students from the Faculty of Computers and Artificial Intelligence, Benha University.
 
 | Team Member | Role | Responsibilities |
-|-------------------------------------------|
+|---|---|---|
 | Makka Mohamed Ibrahim | Frontend Developer | GUI Design & Frontend Development |
 | Mohamed Ibrahim Mohamed Tawfik | Frontend Developer | GUI Design & Frontend Development |
 | Mohamed Ahmed Abdel Latif El-Refai | Backend Developer | Backend Development & System Integration |
 | Mohamed Ashraf Ali | Backend Developer | Backend Development & Business Logic |
 | Mohamed Ahmed Amer Hegab | Database Developer | Database Design & Management |
+
+### Team Collaboration
+
+The project was developed collaboratively, with responsibilities divided into three main areas:
+
+- **Frontend Team (2 Members):** Designed and implemented the graphical user interface using Python and CustomTkinter.
+- **Backend Team (2 Members):** Developed authentication, incident management, password recovery, and application logic.
+- **Database Team (1 Member):** Designed and implemented the SQLite database and data management layer.
+
+All five members contributed to the development of the CyberGuard academic project.
+
+### Team Collaboration
+
+The project was developed collaboratively, with responsibilities divided into three main areas:
+
+- **Frontend Team (2 Members):** Designed and implemented the graphical user interface using Python and CustomTkinter.
+- **Backend Team (2 Members):** Developed authentication, incident management, password recovery, and application logic.
+- **Database Team (1 Member):** Designed and implemented the SQLite database and data management layer.
+
+All five members contributed to the development of the CyberGuard academic project.
 
 ### Team Collaboration
 

@@ -136,7 +136,7 @@ def get_all_incidents():
 ALLOWED_STATUSES = ("Pending", "In Progress", "Resolved")
 
 
-def update_incident_status(admin_username, incident_id, new_status, note=""):
+def update_incident_status(admin_username, incident_id, new_status, note=""):    
 
     if new_status not in ALLOWED_STATUSES:
         return False, "Invalid incident status."
@@ -178,7 +178,7 @@ def update_incident_status(admin_username, incident_id, new_status, note=""):
             "In Progress": "Resolved"
         }
 
-        if transitions.get(old_status) != new_status:
+        if transitions.get(old_status) != new_status:     #compare between the old status and the new status
             return False, "Invalid status transition."
 
         conn.execute(    #updating the incident status and recording the change in the incident_history table
@@ -239,7 +239,7 @@ def get_monthly_report(year, month):
     if not isinstance(year, int) or not isinstance(month, int):
         return None, "Year and month must be integers."
 
-    if year < 2000 or year > 9999 or not 1 <= month <= 12:
+    if year < 2000 or year > 9999 or not 1 <= month <= 12:      # year from 2026 to 9999 & month from 1 to 12 
         return None, "Invalid year or month."
 
     month_start = f"{year:04d}-{month:02d}-01"
@@ -368,7 +368,7 @@ def add_incident_comment(admin_username, incident_id, comment_text):
 
     return True, "Comment added successfully."
 
-def get_incident_comments(username, incident_id):
+def get_incident_comments(username, incident_id): 
     if not isinstance(username, str) or not username.strip():
         return [], "Invalid username."
 
@@ -379,7 +379,7 @@ def get_incident_comments(username, incident_id):
     ):
         return [], "Invalid incident ID."
 
-    user = db.fetch_one(
+    user = db.fetch_one(   
         """
         SELECT user_id, role
         FROM users
